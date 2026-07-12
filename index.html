@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dominio en venta · Domain for sale</title>
+<meta name="description" content="Este dominio .cl está disponible. Haz tu oferta. / This .cl domain is available. Make an offer." />
+<!-- Datos personales (correo, Formspree) viven en config.js, que NO se versiona. -->
+<script src="config.js"></script>
+<style>
+  /* ---------- tokens (light por defecto; neutros con leve sesgo verde) ---------- */
+  :root{
+    --bg:#f2f5f1; --bg-2:#eaefe8; --surface:#ffffff; --surface-2:#f6f8f4;
+    --border:#dde5dd; --border-strong:#c9d4c8;
+    --text:#16211c; --muted:#5b6a61; --faint:#8a978d;
+    --accent:#9a6413; --accent-2:#b6791f; --accent-soft:rgba(154,100,19,.10);
+    --ok:#2f9e63; --ok-soft:rgba(47,158,99,.12);
+    --ring:rgba(154,100,19,.35);
+    --shadow:0 1px 2px rgba(20,33,27,.05), 0 18px 46px rgba(20,33,27,.09);
+    --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#090d0b; --bg-2:#0b110e; --surface:#111a15; --surface-2:#0e1611;
+      --border:#233029; --border-strong:#2e3d34;
+      --text:#e9efe9; --muted:#9db0a5; --faint:#6f8177;
+      --accent:#e6b25a; --accent-2:#f0c274; --accent-soft:rgba(230,178,90,.13);
+      --ok:#5fbf86; --ok-soft:rgba(95,191,134,.14);
+      --ring:rgba(230,178,90,.4);
+      --shadow:0 1px 2px rgba(0,0,0,.45), 0 24px 64px rgba(0,0,0,.55);
+    }
+  }
+  /* overrides explícitos del toggle (ganan sobre el media query en ambos sentidos) */
+  :root[data-theme="light"]{
+    --bg:#f2f5f1; --bg-2:#eaefe8; --surface:#ffffff; --surface-2:#f6f8f4;
+    --border:#dde5dd; --border-strong:#c9d4c8;
+    --text:#16211c; --muted:#5b6a61; --faint:#8a978d;
+    --accent:#9a6413; --accent-2:#b6791f; --accent-soft:rgba(154,100,19,.10);
+    --ok:#2f9e63; --ok-soft:rgba(47,158,99,.12);
+    --ring:rgba(154,100,19,.35);
+    --shadow:0 1px 2px rgba(20,33,27,.05), 0 18px 46px rgba(20,33,27,.09);
+  }
+  :root[data-theme="dark"]{
+    --bg:#090d0b; --bg-2:#0b110e; --surface:#111a15; --surface-2:#0e1611;
+    --border:#233029; --border-strong:#2e3d34;
+    --text:#e9efe9; --muted:#9db0a5; --faint:#6f8177;
+    --accent:#e6b25a; --accent-2:#f0c274; --accent-soft:rgba(230,178,90,.13);
+    --ok:#5fbf86; --ok-soft:rgba(95,191,134,.14);
+    --ring:rgba(230,178,90,.4);
+    --shadow:0 1px 2px rgba(0,0,0,.45), 0 24px 64px rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:var(--sans); line-height:1.6;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    background-image:
+      radial-gradient(120% 80% at 50% -10%, var(--accent-soft), transparent 60%),
+      radial-gradient(80% 60% at 100% 0%, var(--ok-soft), transparent 55%);
+    background-attachment:fixed;
+  }
+  .wrap{width:min(1080px,100% - 2.5rem); margin-inline:auto}
+  a{color:inherit}
+  ::selection{background:var(--accent);color:#0a0f0d}
+
+  /* ---------- top bar ---------- */
+  header.top{padding:1.4rem 0}
+  .top .wrap{display:flex; align-items:center; justify-content:space-between; gap:1rem}
+  .brand{display:inline-flex; align-items:center; gap:.6rem; font-family:var(--mono); font-weight:600; letter-spacing:-.01em}
+  .brand .mark{
+    display:inline-grid; place-items:center; width:30px; height:30px; border-radius:8px;
+    background:linear-gradient(155deg,var(--accent-2),var(--accent)); color:#0a0f0d;
+    font-size:.8rem; font-weight:700; box-shadow:0 2px 10px var(--accent-soft);
+  }
+  .brand .dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+  .controls{display:flex; align-items:center; gap:.5rem}
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; background:var(--surface)}
+  .seg button{
+    appearance:none; border:0; background:transparent; color:var(--muted);
+    font-family:var(--mono); font-size:.72rem; letter-spacing:.04em; font-weight:600;
+    padding:.4rem .62rem; cursor:pointer; transition:color .15s, background .15s;
+  }
+  .seg button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent)}
+  .icon-btn{
+    display:inline-grid; place-items:center; width:34px; height:34px; border-radius:999px;
+    border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer;
+    transition:color .15s, border-color .15s, transform .15s;
+  }
+  .icon-btn:hover{color:var(--accent); border-color:var(--border-strong)}
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn svg{width:16px;height:16px}
+  .theme-sun{display:none} :root[data-theme="dark"] .theme-sun{display:block}
+  :root[data-theme="dark"] .theme-moon{display:none}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .theme-sun{display:block} :root:not([data-theme="light"]) .theme-moon{display:none} }
+
+  /* ---------- hero ---------- */
+  main{padding-bottom:5rem}
+  .hero{padding:3.2rem 0 3.6rem; text-align:center}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:.5rem;
+    font-family:var(--mono); font-size:.72rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--muted); border:1px solid var(--border); background:var(--surface);
+    padding:.42rem .8rem; border-radius:999px;
+  }
+  .pulse{position:relative; width:8px; height:8px; border-radius:50%; background:var(--ok)}
+  .pulse::after{content:""; position:absolute; inset:0; border-radius:50%; background:var(--ok); animation:pulse 2s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(1);opacity:.55} 100%{transform:scale(3.4);opacity:0}}
+
+  /* omnibox — el dominio ES la dirección */
+  .omni{
+    margin:1.6rem auto 0; max-width:820px;
+    display:flex; align-items:center; gap:.7rem; text-align:left;
+    padding:.85rem 1.1rem; border-radius:16px;
+    background:var(--surface); border:1px solid var(--border-strong);
+    box-shadow:var(--shadow);
+  }
+  .omni .lock{color:var(--ok); flex:0 0 auto; display:grid; place-items:center}
+  .omni .lock svg{width:18px;height:18px}
+  .omni .url{
+    font-family:var(--mono); font-weight:700; letter-spacing:-.02em;
+    display:flex; align-items:baseline; gap:.05em; min-width:0; overflow:hidden;
+    font-size:clamp(1.5rem, 6.2vw, 3.4rem); line-height:1.1;
+  }
+  .omni .scheme{color:var(--faint); font-weight:500; font-size:.5em}
+  .omni .name{color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .caret{
+    width:.5ch; height:1.05em; background:var(--accent); border-radius:1px;
+    align-self:center; margin-left:.1em; animation:blink 1.05s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  .lede{
+    max-width:52ch; margin:1.7rem auto 0; color:var(--muted);
+    font-family:var(--serif); font-size:clamp(1.05rem,2.4vw,1.32rem); line-height:1.55; text-wrap:balance;
+  }
+  .lede strong{color:var(--text); font-weight:600}
+  .cta{display:flex; flex-wrap:wrap; gap:.75rem; justify-content:center; margin-top:1.9rem}
+  .btn{
+    display:inline-flex; align-items:center; gap:.55rem; cursor:pointer;
+    font-family:var(--sans); font-size:.98rem; font-weight:600; text-decoration:none;
+    padding:.8rem 1.35rem; border-radius:12px; border:1px solid transparent;
+    transition:transform .12s, box-shadow .15s, background .15s, border-color .15s, color .15s;
+  }
+  .btn svg{width:17px;height:17px}
+  .btn-primary{background:linear-gradient(155deg,var(--accent-2),var(--accent)); color:#0a0f0d; box-shadow:0 8px 24px var(--accent-soft)}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 12px 30px var(--accent-soft)}
+  .btn-ghost{background:var(--surface); color:var(--text); border-color:var(--border-strong)}
+  .btn-ghost:hover{transform:translateY(-2px); border-color:var(--accent); color:var(--accent)}
+
+  /* ---------- value props ---------- */
+  .props{display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1rem}
+  @media (max-width:720px){ .props{grid-template-columns:1fr} }
+  .prop{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:1.35rem;
+    display:flex; flex-direction:column; gap:.55rem;
+  }
+  .prop .ic{width:38px; height:38px; border-radius:10px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent)}
+  .prop .ic svg{width:19px;height:19px}
+  .prop h3{margin:0; font-family:var(--serif); font-size:1.12rem; font-weight:600; letter-spacing:-.01em}
+  .prop p{margin:0; color:var(--muted); font-size:.94rem}
+
+  /* ---------- offer ---------- */
+  .offer{margin-top:3.4rem; display:grid; grid-template-columns:1.05fr 1fr; gap:1.6rem; align-items:start}
+  @media (max-width:820px){ .offer{grid-template-columns:1fr; gap:1.2rem} }
+  .offer-intro h2{
+    font-family:var(--serif); font-weight:600; letter-spacing:-.015em; text-wrap:balance;
+    font-size:clamp(1.7rem,4vw,2.4rem); margin:.2rem 0 .6rem; line-height:1.12;
+  }
+  .offer-intro p{color:var(--muted); max-width:40ch; margin:0 0 1.1rem}
+  .direct{
+    font-family:var(--mono); font-size:.86rem; color:var(--muted);
+    display:flex; align-items:center; gap:.5rem; flex-wrap:wrap;
+  }
+  .direct a{color:var(--accent); text-decoration:none; font-weight:600; border-bottom:1px solid var(--accent-soft)}
+  .direct a:hover{border-bottom-color:var(--accent)}
+
+  form{background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:1.4rem; box-shadow:var(--shadow)}
+  .field{display:flex; flex-direction:column; gap:.35rem; margin-bottom:.9rem}
+  .field.row{display:grid; grid-template-columns:1fr 1fr; gap:.9rem}
+  @media (max-width:420px){ .field.row{grid-template-columns:1fr} }
+  label{font-family:var(--mono); font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); font-weight:600}
+  input,textarea{
+    font-family:var(--sans); font-size:.96rem; color:var(--text);
+    background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+    padding:.7rem .8rem; width:100%; transition:border-color .15s, box-shadow .15s;
+  }
+  input::placeholder,textarea::placeholder{color:var(--faint)}
+  input:focus,textarea:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--ring)}
+  textarea{resize:vertical; min-height:84px}
+  .hp{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
+  form .btn-primary{width:100%; justify-content:center; margin-top:.2rem}
+  .form-note{margin:.8rem 0 0; font-size:.8rem; color:var(--faint); text-align:center}
+  .form-msg{margin:.8rem 0 0; font-size:.9rem; border-radius:10px; padding:.7rem .8rem; display:none}
+  .form-msg.ok{display:block; background:var(--ok-soft); color:var(--ok); border:1px solid var(--ok)}
+  .form-msg.err{display:block; background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent)}
+
+  /* ---------- footer ---------- */
+  footer{border-top:1px solid var(--border); margin-top:4rem; padding:1.6rem 0}
+  footer .wrap{display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap}
+  footer .fdom{font-family:var(--mono); color:var(--muted); font-size:.85rem}
+  footer .fnote{color:var(--faint); font-size:.78rem}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important}
+    .caret{opacity:1}
+  }
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand"><span class="dot" aria-hidden="true"></span><span class="mark">cl</span></span>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang="es" aria-pressed="true">ES</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="Cambiar tema">
+        <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <span class="eyebrow"><span class="pulse" aria-hidden="true"></span><span data-i18n="eyebrow">Disponible · Dominio en venta</span></span>
+
+    <div class="omni" role="img" aria-label="Domain address">
+      <span class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.4"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg></span>
+      <span class="url"><span class="scheme">https://</span><span class="name js-domain">tudominio.cl</span></span>
+      <span class="caret" aria-hidden="true"></span>
+    </div>
+
+    <p class="lede" data-i18n-html="lede">Un dominio <strong>.cl</strong> corto y memorable, listo para transferir. No hay precio fijo: haz tu oferta y respondo dentro de 24 horas.</p>
+
+    <div class="cta">
+      <a class="btn btn-primary" href="#oferta" data-i18n="cta_offer">Hacer una oferta</a>
+      <a class="btn btn-ghost js-mailto" href="#" data-i18n="cta_email">Escribirme directo</a>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="props">
+      <div class="prop">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0l-7.2-7.2A2 2 0 0 1 2.8 12V4.8A2 2 0 0 1 4.8 2.8H12a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.8Z"/><circle cx="7.3" cy="7.3" r="1.3"/></svg></span>
+        <h3 data-i18n="p1_t">Corto y memorable</h3>
+        <p data-i18n="p1_d">Fácil de recordar, escribir y compartir. Un activo que trabaja para tu marca todos los días.</p>
+      </div>
+      <div class="prop">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
+        <h3 data-i18n="p2_t">Transferencia limpia</h3>
+        <p data-i18n="p2_d">Traspaso directo del titular vía NIC Chile o un registrador acreditado. Sin intermediarios ni sorpresas.</p>
+      </div>
+      <div class="prop">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
+        <h3 data-i18n="p3_t">Respuesta en 24h</h3>
+        <p data-i18n="p3_d">Envía tu oferta y te contesto rápido, en español o inglés. Sin bots, hablas con la persona dueña.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="offer wrap" id="oferta">
+    <div class="offer-intro">
+      <h2 data-i18n="form_title">Haz tu oferta</h2>
+      <p data-i18n="form_sub">Cuéntame tu propuesta por <span class="js-domain">tudominio.cl</span>. La mejor oferta se lleva el dominio.</p>
+      <p class="direct">
+        <span data-i18n="or_email">o escríbeme a</span>
+        <a class="js-mailto" href="#"><span class="js-email">correo</span></a>
+      </p>
+    </div>
+
+    <form id="offerForm" novalidate>
+      <div class="field">
+        <label for="f-name" data-i18n="l_name">Nombre</label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required data-i18n-ph="ph_name" placeholder="Tu nombre o empresa" />
+      </div>
+      <div class="field row">
+        <div class="field" style="margin:0">
+          <label for="f-email" data-i18n="l_email">Tu email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required data-i18n-ph="ph_email" placeholder="tucorreo@ejemplo.com" />
+        </div>
+        <div class="field" style="margin:0">
+          <label for="f-amount" data-i18n="l_amount">Oferta (USD)</label>
+          <input id="f-amount" name="offer_usd" type="text" inputmode="numeric" data-i18n-ph="ph_amount" placeholder="Ej: 500" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-msg" data-i18n="l_msg">Mensaje (opcional)</label>
+        <textarea id="f-msg" name="message" data-i18n-ph="ph_msg" placeholder="Para qué proyecto lo quieres, plazos, etc."></textarea>
+      </div>
+      <input type="text" class="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input type="hidden" name="domain" value="" />
+      <input type="hidden" name="_subject" value="" />
+      <button type="submit" class="btn btn-primary" data-i18n="f_submit">Enviar oferta</button>
+      <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+      <p class="form-note" data-i18n="f_note">Sin spam. Tu email solo se usa para responderte esta oferta.</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="fdom js-domain">tudominio.cl</span>
+    <span class="fnote" data-i18n="footer">Página de venta independiente. No afiliada a NIC Chile.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- config (datos personales fuera del repo: config.js define window.LANDING_CONFIG) ----
+  var CFG = Object.assign({
+    contactEmail: "tu-correo@ejemplo.com",  // fallback neutro; el real va en config.js
+    formspreeId:  "YOUR_FORM_ID"
+  }, window.LANDING_CONFIG || {});
+
+  // ---- dominio (una sola página para todos: se detecta solo) ----
+  var params = new URLSearchParams(location.search);
+  var host = (params.get("domain") || location.hostname || "").replace(/^www\./, "");
+  if (!host || host === "localhost" || host.indexOf(".") === -1) host = "tudominio.cl";
+  if (!params.get("domain") && !/\.cl$/i.test(host)) host = "tudominio.cl"; // preview / hosting no-.cl
+  var DOMAIN = host.toLowerCase();
+
+  // ---- i18n ----
+  var I18N = {
+    es: {
+      eyebrow:"Disponible · Dominio en venta",
+      lede:'Un dominio <strong>.cl</strong> corto y memorable, listo para transferir. No hay precio fijo: haz tu oferta y respondo dentro de 24 horas.',
+      cta_offer:"Hacer una oferta", cta_email:"Escribirme directo",
+      p1_t:"Corto y memorable", p1_d:"Fácil de recordar, escribir y compartir. Un activo que trabaja para tu marca todos los días.",
+      p2_t:"Transferencia limpia", p2_d:"Traspaso directo del titular vía NIC Chile o un registrador acreditado. Sin intermediarios ni sorpresas.",
+      p3_t:"Respuesta en 24h", p3_d:"Envía tu oferta y te contesto rápido, en español o inglés. Sin bots, hablas con la persona dueña.",
+      form_title:"Haz tu oferta",
+      form_sub_pre:"Cuéntame tu propuesta por ", form_sub_post:". La mejor oferta se lleva el dominio.",
+      or_email:"o escríbeme a",
+      l_name:"Nombre", l_email:"Tu email", l_amount:"Oferta (USD)", l_msg:"Mensaje (opcional)",
+      ph_name:"Tu nombre o empresa", ph_email:"tucorreo@ejemplo.com", ph_amount:"Ej: 500", ph_msg:"Para qué proyecto lo quieres, plazos, etc.",
+      f_submit:"Enviar oferta", f_sending:"Enviando…",
+      f_note:"Sin spam. Tu email solo se usa para responderte esta oferta.",
+      f_ok:"¡Oferta enviada! Te responderé pronto a tu correo.",
+      f_err:"No se pudo enviar. Escríbeme directo a ",
+      footer:"Página de venta independiente. No afiliada a NIC Chile.",
+      mail_subject:"Oferta por "+DOMAIN,
+      mail_body:"Hola,\n\nMe interesa el dominio "+DOMAIN+".\nMi oferta: \nPara qué lo quiero: \n\nGracias."
+    },
+    en: {
+      eyebrow:"Available · Domain for sale",
+      lede:'A short, memorable <strong>.cl</strong> domain, ready to transfer. No fixed price — make your offer and I reply within 24 hours.',
+      cta_offer:"Make an offer", cta_email:"Email me directly",
+      p1_t:"Short & memorable", p1_d:"Easy to remember, type and share. An asset that works for your brand every single day.",
+      p2_t:"Clean transfer", p2_d:"Direct handover from the owner via NIC Chile or an accredited registrar. No middlemen, no surprises.",
+      p3_t:"24-hour reply", p3_d:"Send your offer and I get back to you fast, in English or Spanish. No bots — you talk to the owner.",
+      form_title:"Make your offer",
+      form_sub_pre:"Tell me your proposal for ", form_sub_post:". Best offer takes the domain.",
+      or_email:"or email me at",
+      l_name:"Name", l_email:"Your email", l_amount:"Offer (USD)", l_msg:"Message (optional)",
+      ph_name:"Your name or company", ph_email:"you@example.com", ph_amount:"e.g. 500", ph_msg:"What project it's for, timeline, etc.",
+      f_submit:"Send offer", f_sending:"Sending…",
+      f_note:"No spam. Your email is only used to reply to this offer.",
+      f_ok:"Offer sent! I'll reply to your email soon.",
+      f_err:"Couldn't send. Email me directly at ",
+      footer:"Independent sale page. Not affiliated with NIC Chile.",
+      mail_subject:"Offer for "+DOMAIN,
+      mail_body:"Hi,\n\nI'm interested in the domain "+DOMAIN+".\nMy offer: \nWhat I'd use it for: \n\nThanks."
+    }
+  };
+
+  var $ = function(s,r){return (r||document).querySelector(s);};
+  var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+  var lang = "es";
+
+  function applyDomain(){
+    $$(".js-domain").forEach(function(el){ el.textContent = DOMAIN; });
+    document.title = DOMAIN + " — " + (lang === "es" ? "en venta" : "for sale");
+    $$(".js-email").forEach(function(el){ el.textContent = CFG.contactEmail; });
+    var t = I18N[lang];
+    var href = "mailto:" + CFG.contactEmail +
+               "?subject=" + encodeURIComponent(t.mail_subject) +
+               "&body=" + encodeURIComponent(t.mail_body);
+    $$(".js-mailto").forEach(function(a){ a.setAttribute("href", href); });
+    var f = $("#offerForm");
+    f.querySelector('input[name="domain"]').value = DOMAIN;
+    f.querySelector('input[name="_subject"]').value = t.mail_subject;
+  }
+
+  function setLang(l){
+    if(!I18N[l]) l = "es";
+    lang = l;
+    var t = I18N[l];
+    document.documentElement.lang = l;
+    $$("[data-i18n]").forEach(function(el){ var k=el.getAttribute("data-i18n"); if(t[k]!=null) el.textContent=t[k]; });
+    $$("[data-i18n-html]").forEach(function(el){ var k=el.getAttribute("data-i18n-html"); if(t[k]!=null) el.innerHTML=t[k]; });
+    $$("[data-i18n-ph]").forEach(function(el){ var k=el.getAttribute("data-i18n-ph"); if(t[k]!=null) el.setAttribute("placeholder",t[k]); });
+    // frase compuesta con el dominio dentro
+    var sub = $(".offer-intro p");
+    if(sub){ sub.innerHTML = t.form_sub_pre + '<span class="js-domain"></span>' + t.form_sub_post; }
+    $$(".seg button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-lang")===l)); });
+    try{ localStorage.setItem("landing_lang", l); }catch(e){}
+    applyDomain();
+  }
+
+  // theme
+  function setTheme(mode){
+    document.documentElement.setAttribute("data-theme", mode);
+    try{ localStorage.setItem("landing_theme", mode); }catch(e){}
+  }
+  (function initTheme(){
+    var saved; try{ saved = localStorage.getItem("landing_theme"); }catch(e){}
+    if(saved) document.documentElement.setAttribute("data-theme", saved);
+  })();
+  $("#themeBtn").addEventListener("click", function(){
+    var cur = document.documentElement.getAttribute("data-theme");
+    if(!cur){ cur = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+    setTheme(cur === "dark" ? "light" : "dark");
+  });
+
+  $$(".seg button").forEach(function(b){
+    b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
+  });
+
+  // ---- form submit (Formspree AJAX; degrada a mailto si falla) ----
+  var form = $("#offerForm"), msg = $("#formMsg"), submitBtn = form.querySelector('button[type="submit"]');
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var t = I18N[lang];
+    if(form.querySelector('input[name="_gotcha"]').value){ return; } // honeypot
+    if(!form.checkValidity()){ form.reportValidity(); return; }
+    msg.className = "form-msg"; msg.textContent = "";
+    submitBtn.disabled = true; var label = submitBtn.textContent; submitBtn.textContent = t.f_sending;
+
+    var endpoint = "https://formspree.io/f/" + CFG.formspreeId;
+    var data = new FormData(form);
+    fetch(endpoint, { method:"POST", body:data, headers:{ "Accept":"application/json" } })
+      .then(function(r){
+        if(r.ok){ form.reset(); applyDomain(); msg.className="form-msg ok"; msg.textContent=t.f_ok; }
+        else { throw new Error("bad status"); }
+      })
+      .catch(function(){
+        msg.className = "form-msg err";
+        msg.innerHTML = t.f_err + '<a href="mailto:'+CFG.contactEmail+'">'+CFG.contactEmail+'</a>';
+      })
+      .then(function(){ submitBtn.disabled=false; submitBtn.textContent=label; });
+  });
+
+  // ---- init ----
+  var initLang; try{ initLang = localStorage.getItem("landing_lang"); }catch(e){}
+  if(!initLang){ initLang = (navigator.language||"es").toLowerCase().indexOf("es")===0 ? "es" : "en"; }
+  setLang(initLang);
+})();
+</script>
+</body>
+</html>

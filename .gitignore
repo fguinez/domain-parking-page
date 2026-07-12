@@ -1,0 +1,9 @@
+# Datos personales — nunca subir al repo
+config.js
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
