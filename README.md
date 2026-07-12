@@ -1,65 +1,67 @@
-# cl-domain-sale-landing
+# domain-parking-page
 
-Landing **bilingüe (ES/EN)** de "dominio en venta" para publicar en todos los dominios `.cl`
-adquiridos. Es **un solo archivo** que sirve para cualquier dominio: detecta el nombre solo
-desde `window.location.hostname` y lo muestra como la dirección del hero.
+A **bilingual (ES/EN) "domain for sale" parking page** — one static page you deploy on
+**any domain** you own and want to sell. A single `index.html` auto-detects the current
+domain from `window.location.hostname` and renders it as the hero, so the *same file* works
+everywhere: `fran.cl`, `abc.com`, whatever you point it at.
 
-Pensada como página de aparcamiento (*parking*) para dominios cazados con
-[cl-domains-sniper](../cl-domains-sniper).
+The page's single job: get an interested visitor to **make an offer** (no fixed price).
 
-## Qué incluye
+## What it does
 
-- **Auto-detección de dominio** — el mismo `index.html` funciona en `fran.cl`, `abc.cl`, etc.
-- **Hero tipo omnibox** — el dominio se muestra como una dirección de navegador (candado · `https://` · dominio · cursor).
-- **Sin precio fijo** — solo "haz tu oferta".
-- **Dos vías de contacto** — botón `mailto` y formulario (Formspree) con *fallback* a `mailto`.
-- **Tema claro/oscuro** — respeta el del sistema y tiene toggle propio.
-- **Cero dependencias / offline** — todo inline; sin CDNs ni fuentes externas.
+- **Auto-detects the domain** — deploy the exact same file on every domain; each one shows itself.
+- **Hero as an address** — the domain appears inside a browser-omnibox motif (lock · `https://` · domain · cursor).
+- **Two ways to reach you** — a `mailto` button and an offer form (Formspree), with the form degrading to `mailto` if it fails.
+- **Bilingual** — ES/EN toggle that adapts to the visitor's browser language and remembers their choice.
+- **Light / dark themes** — follows the system preference, with a manual toggle.
+- **Zero dependencies, offline** — everything inline; no CDNs, no external fonts, no build step.
 
-## Datos personales fuera del repo
+## Your data stays out of the repo
 
-El correo y el ID de Formspree **no se versionan**. Viven en `config.js` (en `.gitignore`).
-El `index.html` trae solo *placeholders* neutros como respaldo.
+The contact email and Formspree ID live only in **`config.js`, which is gitignored**. The
+committed `index.html` ships with neutral placeholder fallbacks, and `config.example.js` is
+the template.
 
 ```bash
-cp config.example.js config.js   # y edita config.js con tus datos reales
+cp config.example.js config.js   # then edit config.js with your real values
 ```
 
 `config.js`:
 
 ```js
 window.LANDING_CONFIG = {
-  contactEmail: "tu-correo@ejemplo.com",
-  formspreeId:  "abcdwxyz"   // de https://formspree.io
+  contactEmail: "you@example.com",
+  formspreeId:  "abcdwxyz"   // from https://formspree.io
 };
 ```
 
-> Nota: al desplegar, el correo del `mailto` queda visible en el HTML público (es una página
-> de contacto). Usa una dirección dedicada. Lo que evita el `.gitignore` es que quede en el
-> historial de git.
+> The deployed `mailto` exposes the email in the public page source — that's inherent to a
+> contact page, so use a dedicated address. The `.gitignore` is what keeps it out of git history.
 
-## Formulario (Formspree)
+## Offer form (Formspree)
 
-1. Crea un formulario gratis en <https://formspree.io> y copia su ID.
-2. Ponlo en `config.js` (`formspreeId`).
+1. Create a free form at <https://formspree.io> and copy its ID.
+2. Put it in `config.js` (`formspreeId`).
 
-Sin ID válido, el envío falla con elegancia y ofrece el `mailto` directo.
+Without a valid ID, submitting fails gracefully and offers the direct `mailto` instead.
 
-## Desarrollo local
+## Local development
 
 ```bash
 python3 -m http.server 8000
-# abre http://localhost:8000  (muestra "tudominio.cl" de ejemplo)
-# forzar un dominio:  http://localhost:8000/?domain=fran.cl
+# http://localhost:8000            → shows the demo "tudominio.cl"
+# http://localhost:8000/?domain=fran.cl   → force any domain to preview
 ```
 
-## Despliegue
+On a real deployed domain the name fills in automatically (any TLD); the demo fallback only
+appears on localhost / IPs / preview hosts.
 
-Sube `index.html` **y `config.js`** al hosting estático de cada dominio (o apunta todos al
-mismo sitio):
+## Deploy
 
-- **GitHub Pages** — recuerda que `config.js` está en `.gitignore`; súbelo aparte o usa un
-  secreto/CI para generarlo en el build.
-- **Netlify / Cloudflare Pages / Vercel** — arrastra la carpeta o conecta el repo y añade
-  `config.js` como archivo del deploy.
-- **Cualquier bucket/servidor** — copia ambos archivos a la raíz.
+Upload `index.html` **and `config.js`** to each domain's static host — or point all your
+domains at one shared deployment:
+
+- **Netlify / Cloudflare Pages / Vercel** — connect the repo and add `config.js` to the deploy
+  (it's gitignored, so provide it as an untracked file or generate it in CI from a secret).
+- **GitHub Pages** — same caveat: `config.js` isn't in the repo, so add it in the build.
+- **Any bucket / server** — copy both files to the web root.

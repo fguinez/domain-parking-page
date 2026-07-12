@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Dominio en venta · Domain for sale</title>
-<meta name="description" content="Este dominio .cl está disponible. Haz tu oferta. / This .cl domain is available. Make an offer." />
+<meta name="description" content="Este dominio está disponible. Haz tu oferta. / This domain is available. Make an offer." />
 <!-- Datos personales (correo, Formspree) viven en config.js, que NO se versiona. -->
 <script src="config.js"></script>
 <style>
@@ -239,7 +239,7 @@
       <span class="caret" aria-hidden="true"></span>
     </div>
 
-    <p class="lede" data-i18n-html="lede">Un dominio <strong>.cl</strong> corto y memorable, listo para transferir. No hay precio fijo: haz tu oferta y respondo dentro de 24 horas.</p>
+    <p class="lede" data-i18n-html="lede">Un dominio corto y memorable, <strong>listo para transferir</strong>. No hay precio fijo: haz tu oferta y respondo dentro de 24 horas.</p>
 
     <div class="cta">
       <a class="btn btn-primary" href="#oferta" data-i18n="cta_offer">Hacer una oferta</a>
@@ -257,7 +257,7 @@
       <div class="prop">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>
         <h3 data-i18n="p2_t">Transferencia limpia</h3>
-        <p data-i18n="p2_d">Traspaso directo del titular vía NIC Chile o un registrador acreditado. Sin intermediarios ni sorpresas.</p>
+        <p data-i18n="p2_d">Traspaso directo del titular a través del registrador, sin intermediarios ni sorpresas.</p>
       </div>
       <div class="prop">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
@@ -309,7 +309,7 @@
 <footer>
   <div class="wrap">
     <span class="fdom js-domain">tudominio.cl</span>
-    <span class="fnote" data-i18n="footer">Página de venta independiente. No afiliada a NIC Chile.</span>
+    <span class="fnote" data-i18n="footer">Página de venta independiente.</span>
   </div>
 </footer>
 
@@ -326,18 +326,20 @@
   // ---- dominio (una sola página para todos: se detecta solo) ----
   var params = new URLSearchParams(location.search);
   var host = (params.get("domain") || location.hostname || "").replace(/^www\./, "");
-  if (!host || host === "localhost" || host.indexOf(".") === -1) host = "tudominio.cl";
-  if (!params.get("domain") && !/\.cl$/i.test(host)) host = "tudominio.cl"; // preview / hosting no-.cl
+  // Funciona en cualquier dominio/TLD: usa el hostname real. Solo cae al demo en local/preview.
+  var isPreview = !host || host === "localhost" || /\.local$/i.test(host) ||
+                  /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.indexOf(".") === -1;
+  if (isPreview && !params.get("domain")) host = "tudominio.cl";
   var DOMAIN = host.toLowerCase();
 
   // ---- i18n ----
   var I18N = {
     es: {
       eyebrow:"Disponible · Dominio en venta",
-      lede:'Un dominio <strong>.cl</strong> corto y memorable, listo para transferir. No hay precio fijo: haz tu oferta y respondo dentro de 24 horas.',
+      lede:'Un dominio corto y memorable, <strong>listo para transferir</strong>. No hay precio fijo: haz tu oferta y respondo dentro de 24 horas.',
       cta_offer:"Hacer una oferta", cta_email:"Escribirme directo",
       p1_t:"Corto y memorable", p1_d:"Fácil de recordar, escribir y compartir. Un activo que trabaja para tu marca todos los días.",
-      p2_t:"Transferencia limpia", p2_d:"Traspaso directo del titular vía NIC Chile o un registrador acreditado. Sin intermediarios ni sorpresas.",
+      p2_t:"Transferencia limpia", p2_d:"Traspaso directo del titular a través del registrador, sin intermediarios ni sorpresas.",
       p3_t:"Respuesta en 24h", p3_d:"Envía tu oferta y te contesto rápido, en español o inglés. Sin bots, hablas con la persona dueña.",
       form_title:"Haz tu oferta",
       form_sub_pre:"Cuéntame tu propuesta por ", form_sub_post:". La mejor oferta se lleva el dominio.",
@@ -348,16 +350,16 @@
       f_note:"Sin spam. Tu email solo se usa para responderte esta oferta.",
       f_ok:"¡Oferta enviada! Te responderé pronto a tu correo.",
       f_err:"No se pudo enviar. Escríbeme directo a ",
-      footer:"Página de venta independiente. No afiliada a NIC Chile.",
+      footer:"Página de venta independiente.",
       mail_subject:"Oferta por "+DOMAIN,
       mail_body:"Hola,\n\nMe interesa el dominio "+DOMAIN+".\nMi oferta: \nPara qué lo quiero: \n\nGracias."
     },
     en: {
       eyebrow:"Available · Domain for sale",
-      lede:'A short, memorable <strong>.cl</strong> domain, ready to transfer. No fixed price — make your offer and I reply within 24 hours.',
+      lede:'A short, memorable domain, <strong>ready to transfer</strong>. No fixed price — make your offer and I reply within 24 hours.',
       cta_offer:"Make an offer", cta_email:"Email me directly",
       p1_t:"Short & memorable", p1_d:"Easy to remember, type and share. An asset that works for your brand every single day.",
-      p2_t:"Clean transfer", p2_d:"Direct handover from the owner via NIC Chile or an accredited registrar. No middlemen, no surprises.",
+      p2_t:"Clean transfer", p2_d:"Direct handover from the owner through the registrar. No middlemen, no surprises.",
       p3_t:"24-hour reply", p3_d:"Send your offer and I get back to you fast, in English or Spanish. No bots — you talk to the owner.",
       form_title:"Make your offer",
       form_sub_pre:"Tell me your proposal for ", form_sub_post:". Best offer takes the domain.",
