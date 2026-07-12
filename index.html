@@ -72,9 +72,9 @@
   .top .wrap{display:flex; align-items:center; justify-content:space-between; gap:1rem}
   .brand{display:inline-flex; align-items:center; gap:.6rem; font-family:var(--mono); font-weight:600; letter-spacing:-.01em}
   .brand .mark{
-    display:inline-grid; place-items:center; width:30px; height:30px; border-radius:8px;
+    display:inline-grid; place-items:center; min-width:30px; height:30px; padding:0 .42rem; border-radius:8px;
     background:linear-gradient(155deg,var(--accent-2),var(--accent)); color:#0a0f0d;
-    font-size:.8rem; font-weight:700; box-shadow:0 2px 10px var(--accent-soft);
+    font-size:.8rem; font-weight:700; letter-spacing:.02em; text-transform:lowercase; box-shadow:0 2px 10px var(--accent-soft);
   }
   .brand .dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}
   .controls{display:flex; align-items:center; gap:.5rem}
@@ -215,7 +215,7 @@
 
 <header class="top">
   <div class="wrap">
-    <span class="brand"><span class="dot" aria-hidden="true"></span><span class="mark">cl</span></span>
+    <span class="brand"><span class="dot" aria-hidden="true"></span><span class="mark js-tld">cl</span></span>
     <div class="controls">
       <div class="seg" role="group" aria-label="Language / Idioma">
         <button type="button" data-lang="es" aria-pressed="true">ES</button>
@@ -382,6 +382,9 @@
 
   function applyDomain(){
     $$(".js-domain").forEach(function(el){ el.textContent = DOMAIN; });
+    var parts = DOMAIN.split(".");
+    var tld = parts.length > 1 ? parts[parts.length - 1] : DOMAIN;   // dominio de nivel superior
+    $$(".js-tld").forEach(function(el){ el.textContent = tld; });
     document.title = DOMAIN + " — " + (lang === "es" ? "en venta" : "for sale");
     $$(".js-email").forEach(function(el){ el.textContent = CFG.contactEmail; });
     var t = I18N[lang];
