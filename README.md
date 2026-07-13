@@ -7,6 +7,8 @@ everywhere: `fran.cl`, `abc.com`, whatever you point it at.
 
 The page's single job: get an interested visitor to **make an offer** (no fixed price).
 
+![The parking page rendered for a demo domain — hero, asset details, and the offer form](./docs/preview.png)
+
 ## What it does
 
 - **Auto-detects the domain** — deploy the exact same file on every domain; each one shows itself.
