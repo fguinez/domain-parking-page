@@ -1,22 +1,22 @@
 # domain-parking-page
 
-A **bilingual (ES/EN) "domain for sale" parking page** — one static page you deploy on
+A **bilingual (ES/EN) "domain for sale" parking page**: one static page you deploy on
 **any domain** you own and want to sell. A single `index.html` auto-detects the current
 domain from `window.location.hostname` and renders it as the hero, so the *same file* works
 everywhere: `fran.cl`, `abc.com`, whatever you point it at.
 
 The page's single job: get an interested visitor to **make an offer** (no fixed price).
 
-![The parking page rendered for a demo domain — hero, asset details, and the offer form](./docs/preview.png)
+![The parking page rendered for a demo domain, showing hero, asset details, and the offer form](./docs/preview.png)
 
 ## What it does
 
-- **Auto-detects the domain** — deploy the exact same file on every domain; each one shows itself.
-- **Hero as an address** — the domain appears inside a browser-omnibox motif (lock · `https://` · domain · cursor).
-- **Two ways to reach you** — a `mailto` button and an offer form (Web3Forms), with the form degrading to `mailto` if it fails.
-- **Bilingual** — ES/EN toggle that adapts to the visitor's browser language and remembers their choice.
-- **Light / dark themes** — follows the system preference, with a manual toggle.
-- **Zero dependencies, offline** — everything inline; no CDNs, no external fonts, no build step.
+- **Auto-detects the domain**: deploy the exact same file on every domain; each one shows itself.
+- **Hero as an address**: the domain appears inside a browser-omnibox motif (lock · `https://` · domain · cursor).
+- **Two ways to reach you**: a `mailto` button and an offer form (Web3Forms), with the form degrading to `mailto` if it fails.
+- **Bilingual**: ES/EN toggle that adapts to the visitor's browser language and remembers their choice.
+- **Light / dark themes**: follows the system preference, with a manual toggle.
+- **Zero dependencies, offline**: everything inline; no CDNs, no external fonts, no build step.
 
 ## Your data stays out of the repo
 
@@ -37,7 +37,7 @@ window.LANDING_CONFIG = {
 };
 ```
 
-> The deployed `mailto` exposes the email in the public page source — that's inherent to a
+> The deployed `mailto` exposes the email in the public page source; that's inherent to a
 > contact page, so use a dedicated address. The `.gitignore` is what keeps it out of git history.
 
 ## Offer form (Web3Forms)
@@ -60,19 +60,19 @@ appears on localhost / IPs / preview hosts.
 
 ## Deploy
 
-Upload `index.html` **and `config.js`** to each domain's static host — or point all your
+Upload `index.html` **and `config.js`** to each domain's static host, or point all your
 domains at one shared deployment:
 
-- **Netlify / Cloudflare Pages / Vercel** — connect the repo and add `config.js` to the deploy
+- **Netlify / Cloudflare Pages / Vercel**: connect the repo and add `config.js` to the deploy
   (it's gitignored, so provide it as an untracked file or generate it in CI from a secret).
-- **GitHub Pages** — same caveat: `config.js` isn't in the repo, so add it in the build.
-- **Any bucket / server** — copy both files to the web root.
+- **GitHub Pages**: same caveat: `config.js` isn't in the repo, so add it in the build.
+- **Any bucket / server**: copy both files to the web root.
 
 ### Automated deploy (Cloudflare + GitHub, via Git integration)
 
-Connect this repo to Cloudflare once and every push to `main` redeploys — Cloudflare
+Connect this repo to Cloudflare once and every push to `main` redeploys; Cloudflare
 runs the build, no GitHub Actions or API tokens to manage. Because the page auto-detects
-its domain, **all your domains ride on one Cloudflare Worker** — attach each as a custom
+its domain, **all your domains ride on one Cloudflare Worker**: attach each as a custom
 domain and every one updates on a single deploy. `config.js` is generated at build time
 from Cloudflare **build variables**, so this public repo never carries personal data.
 
@@ -99,5 +99,5 @@ assets, and [`build.sh`](./build.sh) assembles `./dist` (= `index.html` + a gene
 Routes** → add a custom domain and point its DNS at Cloudflare. Every attached domain
 updates automatically on each push; you never redeploy per-domain.
 
-> Forking? Point the Cloudflare import at your fork and set your own two build variables
-> — nothing in the repo is account-specific except the Worker `name` in `wrangler.jsonc`.
+> Forking? Point the Cloudflare import at your fork and set your own two build variables.
+> Nothing in the repo is account-specific except the Worker `name` in `wrangler.jsonc`.

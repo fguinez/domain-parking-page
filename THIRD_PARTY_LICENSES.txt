@@ -3,7 +3,7 @@ Third-party licenses for domain-parking-page
 
 This project embeds the following font inside index.html (as a base64 woff2):
 
-  Bricolage Grotesque (latin subset) — used for display and body type.
+  Bricolage Grotesque (latin subset): used for display and body type.
   The full SIL Open Font License 1.1 text follows.
 
 --------------------------------------------------------------------------

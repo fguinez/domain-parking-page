@@ -420,7 +420,7 @@
     $$(".js-tld").forEach(function(el){ el.textContent = tld; });
     var bare = DOMAIN.replace(/\./g, "");
     $$(".js-chars").forEach(function(el){ el.textContent = String(bare.length); });
-    document.title = DOMAIN + " — " + (lang === "es" ? "en venta" : "for sale");
+    document.title = DOMAIN + " · " + (lang === "es" ? "en venta" : "for sale");
     $$(".js-email").forEach(function(el){ el.textContent = CFG.contactEmail; });
     var t = I18N[lang];
     var href = "mailto:" + CFG.contactEmail +
