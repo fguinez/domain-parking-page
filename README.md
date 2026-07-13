@@ -65,3 +65,37 @@ domains at one shared deployment:
   (it's gitignored, so provide it as an untracked file or generate it in CI from a secret).
 - **GitHub Pages** — same caveat: `config.js` isn't in the repo, so add it in the build.
 - **Any bucket / server** — copy both files to the web root.
+
+### Automated deploy (Cloudflare + GitHub, via Git integration)
+
+Connect this repo to Cloudflare once and every push to `main` redeploys — Cloudflare
+runs the build, no GitHub Actions or API tokens to manage. Because the page auto-detects
+its domain, **all your domains ride on one Cloudflare Worker** — attach each as a custom
+domain and every one updates on a single deploy. `config.js` is generated at build time
+from Cloudflare **build variables**, so this public repo never carries personal data.
+
+Two files drive it: [`wrangler.jsonc`](./wrangler.jsonc) serves `./dist` as static
+assets, and [`build.sh`](./build.sh) assembles `./dist` (= `index.html` + a generated
+`config.js`).
+
+**One-time setup:**
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository** →
+   pick this repo.
+2. Set the commands:
+   - **Build command:** `sh build.sh`
+   - **Deploy command:** `npx wrangler deploy`
+3. Add two **build** variables (in the setup wizard, or later under the Worker →
+   Settings → Variables & Secrets → *Build*):
+   | Variable | Value |
+   | --- | --- |
+   | `CONTACT_EMAIL` | the address for the `mailto` / offers |
+   | `FORMSPREE_ID` | your Formspree form ID |
+4. Deploy. First push builds `./dist` and uploads it.
+
+**Adding a domain** is a one-time step per domain: Worker → **Settings → Domains &
+Routes** → add a custom domain and point its DNS at Cloudflare. Every attached domain
+updates automatically on each push; you never redeploy per-domain.
+
+> Forking? Point the Cloudflare import at your fork and set your own two build variables
+> — nothing in the repo is account-specific except the Worker `name` in `wrangler.jsonc`.

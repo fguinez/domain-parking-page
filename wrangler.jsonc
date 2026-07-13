@@ -1,0 +1,14 @@
+{
+  // Deploys the parking page as an assets-only Cloudflare Worker (no server code).
+  // `npx wrangler deploy` uploads everything in ./dist as static files. ./dist is
+  // produced by build.sh (index.html + a config.js generated from build variables),
+  // so this public repo never carries personal data.
+  "name": "domain-parking-page",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./dist",
+    // Any path on a parked domain serves the offer page (each domain auto-detects
+    // its own name from window.location.hostname).
+    "not_found_handling": "single-page-application"
+  }
+}
