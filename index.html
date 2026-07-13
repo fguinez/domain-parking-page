@@ -343,11 +343,24 @@
   }, window.LANDING_CONFIG || {});
 
   var params = new URLSearchParams(location.search);
-  var host = (params.get("domain") || location.hostname || "").replace(/^www\./, "");
+  var rawHost = (params.get("domain") || location.hostname || "").replace(/\.$/, "").toLowerCase();
+  var isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(rawHost);
+
+  // Reduce cualquier subdominio al dominio registrable (eTLD+1): wpwww.j5.cl -> j5.cl
+  function registrable(h){
+    var labels = h.split(".");
+    if (labels.length <= 2) return h;
+    var sld = {co:1,com:1,net:1,org:1,gov:1,gob:1,edu:1,ac:1,mil:1,gouv:1,or:1,ne:1};
+    var last = labels[labels.length - 1], prev = labels[labels.length - 2];
+    var keep = (last.length === 2 && sld[prev]) ? 3 : 2;   // ej. foo.co.uk conserva 3 etiquetas
+    return labels.slice(-keep).join(".");
+  }
+
+  var host = isIp ? rawHost : registrable(rawHost);
   var isPreview = !host || host === "localhost" || /\.local$/i.test(host) ||
-                  /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.indexOf(".") === -1;
+                  isIp || host.indexOf(".") === -1;
   if (isPreview && !params.get("domain")) host = "tudominio.cl";
-  var DOMAIN = host.toLowerCase();
+  var DOMAIN = host;
 
   var I18N = {
     es: {
