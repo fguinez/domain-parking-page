@@ -11,14 +11,14 @@ The page's single job: get an interested visitor to **make an offer** (no fixed 
 
 - **Auto-detects the domain** — deploy the exact same file on every domain; each one shows itself.
 - **Hero as an address** — the domain appears inside a browser-omnibox motif (lock · `https://` · domain · cursor).
-- **Two ways to reach you** — a `mailto` button and an offer form (Formspree), with the form degrading to `mailto` if it fails.
+- **Two ways to reach you** — a `mailto` button and an offer form (Web3Forms), with the form degrading to `mailto` if it fails.
 - **Bilingual** — ES/EN toggle that adapts to the visitor's browser language and remembers their choice.
 - **Light / dark themes** — follows the system preference, with a manual toggle.
 - **Zero dependencies, offline** — everything inline; no CDNs, no external fonts, no build step.
 
 ## Your data stays out of the repo
 
-The contact email and Formspree ID live only in **`config.js`, which is gitignored**. The
+The contact email and Web3Forms access key live only in **`config.js`, which is gitignored**. The
 committed `index.html` ships with neutral placeholder fallbacks, and `config.example.js` is
 the template.
 
@@ -31,19 +31,19 @@ cp config.example.js config.js   # then edit config.js with your real values
 ```js
 window.LANDING_CONFIG = {
   contactEmail: "you@example.com",
-  formspreeId:  "abcdwxyz"   // from https://formspree.io
+  web3formsKey: "abcd-1234-wxyz"   // from https://web3forms.com
 };
 ```
 
 > The deployed `mailto` exposes the email in the public page source — that's inherent to a
 > contact page, so use a dedicated address. The `.gitignore` is what keeps it out of git history.
 
-## Offer form (Formspree)
+## Offer form (Web3Forms)
 
-1. Create a free form at <https://formspree.io> and copy its ID.
-2. Put it in `config.js` (`formspreeId`).
+1. Go to <https://web3forms.com>, enter your email, and copy the Access Key it sends you (no account needed).
+2. Put it in `config.js` (`web3formsKey`).
 
-Without a valid ID, submitting fails gracefully and offers the direct `mailto` instead.
+Without a valid key, submitting fails gracefully and offers the direct `mailto` instead.
 
 ## Local development
 
@@ -90,7 +90,7 @@ assets, and [`build.sh`](./build.sh) assembles `./dist` (= `index.html` + a gene
    | Variable | Value |
    | --- | --- |
    | `CONTACT_EMAIL` | the address for the `mailto` / offers |
-   | `FORMSPREE_ID` | your Formspree form ID |
+   | `WEB3FORMS_KEY` | your Web3Forms access key |
 4. Deploy. First push builds `./dist` and uploads it.
 
 **Adding a domain** is a one-time step per domain: Worker → **Settings → Domains &

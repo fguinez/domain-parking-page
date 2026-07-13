@@ -3,5 +3,5 @@
 // config.js está en .gitignore, así que tus datos personales nunca se suben al repo.
 window.LANDING_CONFIG = {
   contactEmail: "tu-correo@ejemplo.com",
-  formspreeId:  "YOUR_FORM_ID" // ID del formulario en https://formspree.io (crea uno gratis)
+  web3formsKey: "YOUR_ACCESS_KEY" // Access Key de https://web3forms.com (gratis, sin cuenta)
 };

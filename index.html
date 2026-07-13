@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Dominio en venta · Domain for sale</title>
 <meta name="description" content="Este dominio está disponible. Presenta tu oferta. / This domain is available. Submit your offer." />
-<!-- Datos personales (correo, Formspree) viven en config.js, que NO se versiona. -->
+<!-- Datos personales (correo, Web3Forms) viven en config.js, que NO se versiona. -->
 <script src="config.js"></script>
 <!--
   Tipografía: Bricolage Grotesque (SIL Open Font License 1.1), incrustada como woff2 (subset latino).
@@ -309,9 +309,9 @@
         <label for="f-msg" data-i18n="l_msg">Mensaje (opcional)</label>
         <textarea id="f-msg" name="message" data-i18n-ph="ph_msg" placeholder="Para qué proyecto lo quieres, plazos, etc."></textarea>
       </div>
-      <input type="text" class="hp" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <input type="text" class="hp" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <input type="hidden" name="domain" value="" />
-      <input type="hidden" name="_subject" value="" />
+      <input type="hidden" name="subject" value="" />
       <button type="submit" class="btn btn-primary" data-i18n="f_submit">Enviar oferta</button>
       <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
       <p class="form-note" data-i18n="f_note">Sin spam · tu email solo se usa para responder esta oferta</p>
@@ -339,7 +339,7 @@
 
   var CFG = Object.assign({
     contactEmail: "tu-correo@ejemplo.com",
-    formspreeId:  "YOUR_FORM_ID"
+    web3formsKey: "YOUR_ACCESS_KEY"
   }, window.LANDING_CONFIG || {});
 
   var params = new URLSearchParams(location.search);
@@ -416,7 +416,7 @@
     $$(".js-mailto").forEach(function(a){ a.setAttribute("href", href); });
     var f = $("#offerForm");
     f.querySelector('input[name="domain"]').value = DOMAIN;
-    f.querySelector('input[name="_subject"]').value = t.mail_subject;
+    f.querySelector('input[name="subject"]').value = t.mail_subject;
   }
 
   function setLang(l){
@@ -454,13 +454,14 @@
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
     var t = I18N[lang];
-    if(form.querySelector('input[name="_gotcha"]').value){ return; }
+    if(form.querySelector('input[name="botcheck"]').value){ return; }
     if(!form.checkValidity()){ form.reportValidity(); return; }
     msg.className = "form-msg"; msg.textContent = "";
     submitBtn.disabled = true; var label = submitBtn.textContent; submitBtn.textContent = t.f_sending;
 
-    var endpoint = "https://formspree.io/f/" + CFG.formspreeId;
+    var endpoint = "https://api.web3forms.com/submit";
     var data = new FormData(form);
+    data.append("access_key", CFG.web3formsKey);
     fetch(endpoint, { method:"POST", body:data, headers:{ "Accept":"application/json" } })
       .then(function(r){
         if(r.ok){ form.reset(); applyDomain(); msg.className="form-msg ok"; msg.textContent=t.f_ok; }
