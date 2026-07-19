@@ -342,8 +342,50 @@
     web3formsKey: "YOUR_ACCESS_KEY"
   }, window.LANDING_CONFIG || {});
 
+  // Decodifica etiquetas punycode (xn--) a Unicode: xn--guiez-qta -> guiñez (RFC 3492)
+  function punyDecode(input){
+    var base = 36, tMin = 1, tMax = 26, skew = 38, damp = 700, initBias = 72, initN = 128;
+    var out = [], i = 0, n = initN, bias = initBias;
+    var basic = input.lastIndexOf("-");
+    for (var j = 0; j < (basic < 0 ? 0 : basic); j++){
+      if (input.charCodeAt(j) >= 0x80) return null;
+      out.push(input.charCodeAt(j));
+    }
+    for (var idx = basic > 0 ? basic + 1 : 0; idx < input.length;){
+      var oldi = i, w = 1;
+      for (var k = base;; k += base){
+        if (idx >= input.length) return null;
+        var c = input.charCodeAt(idx++);
+        var digit = c - 48 < 10 ? c - 22 : c - 65 < 26 ? c - 65 : c - 97 < 26 ? c - 97 : base;
+        if (digit >= base) return null;
+        i += digit * w;
+        var t = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
+        if (digit < t) break;
+        w *= base - t;
+      }
+      var len = out.length + 1;
+      var delta = oldi === 0 ? Math.floor((i - oldi) / damp) : Math.floor((i - oldi) / 2);
+      delta += Math.floor(delta / len);
+      for (bias = 0; delta > Math.floor(((base - tMin) * tMax) / 2); bias += base)
+        delta = Math.floor(delta / (base - tMin));
+      bias += Math.floor(((base - tMin + 1) * delta) / (delta + skew));
+      n += Math.floor(i / len);
+      i %= len;
+      out.splice(i++, 0, n);
+    }
+    try { return String.fromCodePoint.apply(String, out); } catch (e) { return null; }
+  }
+
+  function toUnicodeHost(h){
+    return h.split(".").map(function(label){
+      if (label.slice(0, 4) !== "xn--") return label;
+      var u = punyDecode(label.slice(4));
+      return u == null ? label : u;
+    }).join(".");
+  }
+
   var params = new URLSearchParams(location.search);
-  var rawHost = (params.get("domain") || location.hostname || "").replace(/\.$/, "").toLowerCase();
+  var rawHost = toUnicodeHost((params.get("domain") || location.hostname || "").replace(/\.$/, "").toLowerCase());
   var isIp = /^\d{1,3}(\.\d{1,3}){3}$/.test(rawHost);
 
   // Reduce cualquier subdominio al dominio registrable (eTLD+1): wpwww.j5.cl -> j5.cl
