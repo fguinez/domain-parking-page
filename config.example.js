@@ -7,7 +7,7 @@ window.LANDING_CONFIG = {
   web3formsKey: "YOUR_ACCESS_KEY", // Access Key de https://web3forms.com (gratis, sin cuenta)
 
   ownerName: "",          // opcional: tu nombre, en primera persona ("Soy Ana..."); vacío = anónimo
-  replyBusinessDays: 2,   // opcional: prometer respuesta en N días hábiles; 0 o vacío = sin plazo
+  replyBusinessDays: 0,   // opcional: prometer respuesta en N días hábiles; 0 o vacío = sin plazo
   ownerTimeZone: "America/Santiago", // zona horaria para contar ese plazo (no se muestra)
 
   // Solo para el template "letter":

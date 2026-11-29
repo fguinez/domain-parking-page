@@ -53,7 +53,7 @@ window.LANDING_CONFIG = {
   contactEmail: "you@example.com",
   web3formsKey: "abcd-1234-wxyz",  // from https://web3forms.com
   ownerName: "",                   // optional: "Ana" makes the page say "I'm Ana"
-  replyBusinessDays: 2             // optional: 0 or empty promises no reply date
+  replyBusinessDays: 0             // optional: N promises a reply within N business days
 };
 ```
 
