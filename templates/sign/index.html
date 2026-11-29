@@ -742,7 +742,8 @@
     f.querySelector('input[name="domain"]').value = DOMAIN;
     f.querySelector('input[name="subject"]').value = T.mail_subject;
     if (!$(".js-done").hidden) handwrite($(".js-done-hand"), T.done_hand, "k" + lang, { amp: 0.8, plain: true });
-    fitAll(true);
+    fitAll(false);   // los papelitos solo llevan el correo: los arrancados se quedan y solo cambia la etiqueta
+    labelStrips();
   }
   // Arma un párrafo con texto, el dominio impreso (sin traducir) y enlaces que salen del sitio.
   function fill(el, parts){
