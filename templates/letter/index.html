@@ -500,12 +500,14 @@
     return (holidayCache[y] = list);
   }
 
+  // Chilean holidays only count when the owner's zone is in Chile, as in classic and steps.
+  var CHILE = /^(America\/Santiago|America\/Punta_Arenas|Pacific\/Easter|Chile\/.+)$/.test(String(CFG.ownerTimeZone || "America/Santiago"));
   function addBusinessDays(d, n){
     var r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     while (n > 0){
       r.setDate(r.getDate() + 1);
       var wd = r.getDay();
-      if (wd !== 0 && wd !== 6 && chileHolidays(r.getFullYear()).indexOf(monthDay(r)) < 0) n--;
+      if (wd !== 0 && wd !== 6 && !(CHILE && chileHolidays(r.getFullYear()).indexOf(monthDay(r)) >= 0)) n--;
     }
     return r;
   }
