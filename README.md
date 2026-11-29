@@ -1,22 +1,40 @@
 # domain-parking-page
 
-A **bilingual (ES/EN) "domain for sale" parking page**: one static page you deploy on
-**any domain** you own and want to sell. A single `index.html` auto-detects the current
-domain from `window.location.hostname` and renders it as the hero, so the *same file* works
+A catalog of **bilingual (ES/EN) "domain for sale" parking pages**. Each template is one
+static page you deploy on **any domain** you own and want to sell: it auto-detects the
+current domain from `window.location.hostname` and renders it, so the *same build* works
 everywhere: `fran.cl`, `abc.com`, whatever you point it at.
 
-The page's single job: get an interested visitor to **make an offer** (no fixed price).
+Every template has the same single job (get an interested visitor to **make an offer**, no
+fixed price) and reads the same settings. Pick one with the `TEMPLATE` build variable;
+switching looks is a one-variable change.
 
-![The parking page rendered for a demo domain, showing hero, asset details, and the offer form](./docs/preview.png)
+## Templates
 
-## What it does
+| `classic` (default) | `letter` |
+| --- | --- |
+| ![classic template](./docs/templates/classic-desktop.png) | ![letter template](./docs/templates/letter-desktop.png) |
+| The original page: the domain set large over a row of specs, on cream paper with a vermilion accent. | A short letter from the owner. The offer form is a sentence you fill in. |
+| **`sign`** | **`steps`** |
+| ![sign template](./docs/templates/sign-desktop.png) | ![steps template](./docs/templates/steps-desktop.png) |
+| A hand-lettered orange "SE VENDE" sign with tear-off strips that copy your email. | A plain public-service page: the purchase step by step, ownership proof and FAQ. |
 
-- **Auto-detects the domain**: deploy the exact same file on every domain; each one shows itself.
-- **Hero as an address**: the domain appears inside a browser-omnibox motif (lock · `https://` · domain · cursor).
-- **Two ways to reach you**: a `mailto` button and an offer form (Web3Forms), with the form degrading to `mailto` if it fails.
+Phone and dark-mode captures of each one are in [`docs/templates/`](./docs/templates/).
+Regenerate them all with `sh scripts/screenshots.sh` (needs macOS for `sips`, and Google Chrome;
+set `CHROME` to use another browser path).
+
+## What every template does
+
+- **Auto-detects the domain**: decodes punycode (`xn--and-6ma2c.cl` shows as `ñandú.cl`) and reduces subdomains to the registrable domain.
+- **Two ways to reach you**: a `mailto` link and an offer form (Web3Forms), with the form degrading to `mailto` if it fails.
+- **Ownership proof**: a link to the WHOIS for the domain's TLD, and an offer to publish a word the buyer picks in the domain's public DNS.
+- **Protected purchase**: points buyers to [Escrow.com](https://www.escrow.com/domains/how-it-works), so they pay Escrow.com and you're paid once the domain is theirs.
+- **Optional owner name and reply promise**: leave them empty and every text reads anonymously, with no promised timeframe.
 - **Bilingual**: ES/EN toggle that adapts to the visitor's browser language and remembers their choice.
 - **Light / dark themes**: follows the system preference, with a manual toggle.
-- **Zero dependencies, offline**: everything inline; no CDNs, no external fonts, no build step.
+- **Zero dependencies, offline**: fonts are embedded subsets; no CDNs and no external requests.
+
+The shared contract each template must follow is in [`templates/README.md`](./templates/README.md).
 
 ## Your data stays out of the repo
 
@@ -33,9 +51,14 @@ cp config.example.js config.js   # then edit config.js with your real values
 ```js
 window.LANDING_CONFIG = {
   contactEmail: "you@example.com",
-  web3formsKey: "abcd-1234-wxyz"   // from https://web3forms.com
+  web3formsKey: "abcd-1234-wxyz",  // from https://web3forms.com
+  ownerName: "",                   // optional: "Ana" makes the page say "I'm Ana"
+  replyBusinessDays: 0             // optional: N promises a reply within N business days
 };
 ```
+
+`config.example.js` also lists the few fields only some templates use (`letterDate`,
+`signatureUrl`, `minOffer`) and `ownerTimeZone`, used to count the reply date.
 
 > The deployed `mailto` exposes the email in the public page source; that's inherent to a
 > contact page, so use a dedicated address. The `.gitignore` is what keeps it out of git history.
@@ -50,17 +73,20 @@ Without a valid key, submitting fails gracefully and offers the direct `mailto` 
 ## Local development
 
 ```bash
-python3 -m http.server 8000
-# http://localhost:8000            → shows the demo "tudominio.cl"
+TEMPLATE=letter sh build.sh      # copies templates/letter + your local config.js into ./dist
+python3 -m http.server 8000 --directory dist
+# http://localhost:8000                   → shows a demo domain
 # http://localhost:8000/?domain=fran.cl   → force any domain to preview
 ```
+
+Without `TEMPLATE`, the build uses `classic`.
 
 On a real deployed domain the name fills in automatically (any TLD); the demo fallback only
 appears on localhost / IPs / preview hosts.
 
 ## Deploy
 
-Upload `index.html` **and `config.js`** to each domain's static host, or point all your
+Run `sh build.sh` and upload the two files in `./dist` (`index.html` **and `config.js`**) to each domain's static host, or point all your
 domains at one shared deployment:
 
 - **Netlify / Cloudflare Pages / Vercel**: connect the repo and add `config.js` to the deploy
@@ -77,8 +103,8 @@ domain and every one updates on a single deploy. `config.js` is generated at bui
 from Cloudflare **build variables**, so this public repo never carries personal data.
 
 Two files drive it: [`wrangler.jsonc`](./wrangler.jsonc) serves `./dist` as static
-assets, and [`build.sh`](./build.sh) assembles `./dist` (= `index.html` + a generated
-`config.js`).
+assets, and [`build.sh`](./build.sh) assembles `./dist` (= the chosen template's
+`index.html` + a generated `config.js`).
 
 **One-time setup:**
 
@@ -87,17 +113,26 @@ assets, and [`build.sh`](./build.sh) assembles `./dist` (= `index.html` + a gene
 2. Set the commands:
    - **Build command:** `sh build.sh`
    - **Deploy command:** `npx wrangler deploy`
-3. Add two **build** variables (in the setup wizard, or later under the Worker →
+3. Add the **build** variables (in the setup wizard, or later under the Worker →
    Settings → Variables & Secrets → *Build*):
    | Variable | Value |
    | --- | --- |
    | `CONTACT_EMAIL` | the address for the `mailto` / offers |
    | `WEB3FORMS_KEY` | your Web3Forms access key |
+   | `TEMPLATE` | optional: `classic` (default), `letter`, `sign` or `steps` |
+   | `OWNER_NAME` | optional: your name, shown in first person |
+   | `REPLY_BUSINESS_DAYS` | optional: promise a reply within N business days |
+   | `LETTER_DATE`, `SIGNATURE_URL` | optional, `letter` only: date line and signature scan |
+   | `OWNER_TIME_ZONE` | optional: time zone used to count the reply date (default `America/Santiago`) |
+   | `MIN_OFFER` | optional, `steps` only: minimum offer in USD |
 4. Deploy. First push builds `./dist` and uploads it.
+
+**Changing the look**: edit `TEMPLATE`, then trigger a new build (push any commit, or retry the
+latest build from the dashboard). Every attached domain switches at once.
 
 **Adding a domain** is a one-time step per domain: Worker → **Settings → Domains &
 Routes** → add a custom domain and point its DNS at Cloudflare. Every attached domain
 updates automatically on each push; you never redeploy per-domain.
 
-> Forking? Point the Cloudflare import at your fork and set your own two build variables.
+> Forking? Point the Cloudflare import at your fork and set your own build variables.
 > Nothing in the repo is account-specific except the Worker `name` in `wrangler.jsonc`.

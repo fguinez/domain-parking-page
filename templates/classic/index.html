@@ -157,6 +157,12 @@
   .term .kick{display:block; margin-bottom:.5rem; color:var(--seal)}
   .term p{margin:0; color:var(--graphite); font-size:.96rem}
   .term p b{color:var(--ink); font-weight:600}
+  .terms.two{grid-template-columns:repeat(2,1fr)}
+  @media (max-width:720px){ .terms.two{grid-template-columns:1fr} }
+  .term p a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--hair-strong); transition:border-color .15s}
+  .term p a:hover{border-bottom-color:var(--ink)}
+  .term p .nw{white-space:nowrap}
+  .term p + p{margin-top:.6rem}
 
   /* ---------- offer ---------- */
   .offer{margin-top:3.6rem; display:grid; grid-template-columns:1fr 1fr; gap:2.4rem; align-items:start}
@@ -170,6 +176,7 @@
     display:flex; align-items:center; gap:.55rem; font-family:var(--mono);
     font-size:.74rem; letter-spacing:.04em; color:var(--graphite); margin:0 0 1rem;
   }
+  .offer-intro .trust{max-width:none}
   .trust svg{width:15px; height:15px; color:var(--ink); flex:0 0 auto}
   .direct{font-family:var(--mono); font-size:.82rem; color:var(--graphite)}
   .direct a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--hair-strong)}
@@ -254,7 +261,7 @@
       <div><dt data-i18n="m_offers">Ofertas</dt><dd data-i18n="offers_v">Invitadas</dd></div>
     </dl>
 
-    <p class="lede" data-i18n="lede">Activo digital disponible para adquisición inmediata. Transferencia directa del titular, sin intermediarios. Se invitan ofertas.</p>
+    <p class="lede js-lede">Activo digital disponible para traspaso inmediato, directo del titular. Se invitan ofertas.</p>
 
     <div class="cta">
       <a class="btn btn-primary" href="#oferta" data-i18n="cta_offer">Hacer una oferta</a>
@@ -274,7 +281,17 @@
       </div>
       <div class="term">
         <span class="kick" data-i18n="t3_k">Contacto</span>
-        <p data-i18n-html="t3_d">Trato directo con el titular, <b>en 24–48 h</b>, en español o inglés.</p>
+        <p class="js-t3">Trato directo con el titular, <b>en español o inglés</b>.</p>
+      </div>
+    </div>
+    <div class="terms two">
+      <div class="term">
+        <span class="kick" data-i18n="t4_k">Propiedad</span>
+        <div class="js-proof"><p>El WHOIS público del dominio muestra quién es el titular.</p></div>
+      </div>
+      <div class="term">
+        <span class="kick" data-i18n="t5_k">Pago</span>
+        <p class="js-escrow">Compra protegida con <a href="https://www.escrow.com/domains/how-it-works" target="_blank" rel="noopener noreferrer">Escrow.com</a> (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.</p>
       </div>
     </div>
   </section>
@@ -285,7 +302,7 @@
       <p data-i18n="form_sub">Sin precio de lista. La mejor oferta se lleva el activo.</p>
       <p class="trust">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
-        <span data-i18n="trust">Respuesta en 24–48 h · Venta privada y directa</span>
+        <span class="js-trust">Venta privada y directa</span>
       </p>
       <p class="direct"><span data-i18n="or_email">o escribe a</span> <a class="js-mailto" href="#"><span class="js-email">correo</span></a></p>
     </div>
@@ -339,8 +356,18 @@
 
   var CFG = Object.assign({
     contactEmail: "tu-correo@ejemplo.com",
-    web3formsKey: "YOUR_ACCESS_KEY"
+    web3formsKey: "YOUR_ACCESS_KEY",
+    ownerName: "",
+    replyBusinessDays: 0,
+    ownerTimeZone: "America/Santiago"
   }, window.LANDING_CONFIG || {});
+  var OWNER = String(CFG.ownerName || "").trim();
+  // Días hábiles para responder. Vacío, 0 o null: la página no promete ningún plazo.
+  var REPLY_DAYS = Math.min(365, Math.floor(Number(CFG.replyBusinessDays)) || 0);
+  if (REPLY_DAYS < 1) REPLY_DAYS = 0;
+  // Zona horaria del dueño para la fecha de respuesta (no se muestra); con una zona chilena se saltan los feriados de Chile.
+  var TZ = String(CFG.ownerTimeZone || "America/Santiago");
+  var CHILE = /^(America\/Santiago|America\/Punta_Arenas|Pacific\/Easter|Chile\/.+)$/.test(TZ);
 
   // Decodifica etiquetas punycode (xn--) a Unicode: xn--guiez-qta -> guiñez (RFC 3492)
   function punyDecode(input){
@@ -404,50 +431,195 @@
   if (isPreview && !params.get("domain")) host = "tudominio.cl";
   var DOMAIN = host;
 
+  // ---------- Comprobación de propiedad ----------
+  // Forma ASCII (punycode) para los servicios que la exigen; el navegador la calcula.
+  var ASCII = (function(){ try { return new URL("http://" + DOMAIN).hostname; } catch (e) { return DOMAIN; } })();
+  var TLD = DOMAIN.split(".").pop();
+  var TLD_ASCII = ASCII.split(".").pop();
+  // cl: NIC Chile. cc: otro dominio de país (o TLD IDN). g: genérico bajo las reglas de ICANN.
+  var KIND = TLD_ASCII === "cl" ? "cl" : (/^[a-z]{2}$/.test(TLD_ASCII) || /^xn--/.test(TLD_ASCII)) ? "cc" : "g";
+  var LINKS = {
+    whoisCl: "https://www.nic.cl/registry/Whois.do?d=" + encodeURIComponent(DOMAIN),
+    icann: function(l){ return "https://lookup.icann.org/" + (l === "es" ? "es" : "en"); },   // no acepta el dominio en la URL
+    iana: "https://www.iana.org/domains/root/db/" + encodeURIComponent(TLD_ASCII) + ".html",
+    txt: "https://dns.google/query?name=" + encodeURIComponent(ASCII) + "&rr_type=TXT",
+    escrow: "https://www.escrow.com/domains/how-it-works"
+  };
+
+  // ---------- Fecha de respuesta: replyBusinessDays días hábiles, sin fines de semana ni feriados de Chile ----------
+  var DAY = 864e5;
+  function iso(t){ return new Date(t).toISOString().slice(0, 10); }
+
+  function easter(y){   // algoritmo gregoriano anónimo (Meeus, Jones, Butcher)
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4,
+        f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+        i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+        x = h + l - 7 * m + 114;
+    return Date.UTC(y, Math.floor(x / 31) - 1, (x % 31) + 1);
+  }
+
+  // Feriados nacionales de Chile. No incluye feriados de elecciones ni los que se decretan cada año.
+  function chileHolidays(y){
+    var set = {};
+    function md(m, d){ return Date.UTC(y, m - 1, d); }
+    function dow(t){ return new Date(t).getUTCDay(); }
+    function add(t){ set[iso(t)] = 1; }
+    [[1,1],[5,1],[5,21],[7,16],[8,15],[9,18],[9,19],[11,1],[12,8],[12,25]].forEach(function(p){ add(md(p[0], p[1])); });
+    var e = easter(y); add(e - 2 * DAY); add(e - DAY);                       // Viernes y Sábado Santo
+    add(md(6, y % 4 >= 2 ? 21 : 20));                                        // Pueblos Indígenas: solsticio (20 o 21 de junio esta década)
+    [[6,29],[10,12]].forEach(function(p){                                    // Ley 19.668: mar a jue al lunes de esa semana, vie al siguiente
+      var t = md(p[0], p[1]), w = dow(t);
+      add(w === 2 ? t - DAY : w === 3 ? t - 2 * DAY : w === 4 ? t - 3 * DAY : w === 5 ? t + 3 * DAY : t);
+    });
+    var ev = md(10, 31), we = dow(ev);                                       // Iglesias Evangélicas
+    add(we === 2 ? ev - 4 * DAY : we === 3 ? ev + 2 * DAY : ev);
+    if (dow(md(1, 2)) === 1) add(md(1, 2));                                  // 2 de enero si es lunes (Ley 20.983)
+    if (dow(md(9, 17)) === 1) add(md(9, 17));                                // 17 de septiembre si es lunes
+    if (dow(md(9, 20)) === 5) add(md(9, 20));                                // 20 de septiembre si es viernes
+    return set;
+  }
+
+  function todayInOwnerZone(){
+    try {
+      var p = new Intl.DateTimeFormat("en-CA", {timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p);
+      if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    } catch (e) {}
+    var n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+
+  function computeReplyBy(){
+    if (!REPLY_DAYS) return null;
+    var t = todayInOwnerZone(), count = 0, cache = {};
+    while (count < REPLY_DAYS){
+      t += DAY;
+      var dt = new Date(t), w = dt.getUTCDay(), y = dt.getUTCFullYear();
+      if (CHILE && !cache[y]) cache[y] = chileHolidays(y);
+      if (w !== 0 && w !== 6 && !(CHILE && cache[y][iso(t)])) count++;
+    }
+    return new Date(t);
+  }
+  var REPLY_BY = computeReplyBy();
+
+  // Una pestaña abierta de un día para otro recalcula la fecha al volver a verse.
+  function refreshReplyBy(){
+    var next = computeReplyBy();
+    if ((next && next.getTime()) === (REPLY_BY && REPLY_BY.getTime())) return false;
+    REPLY_BY = next;
+    return true;
+  }
+
+  var NAMES = {
+    es: { d: ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],
+          m: ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"] },
+    en: { d: ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+          m: ["January","February","March","April","May","June","July","August","September","October","November","December"] }
+  };
+  // "el martes 1 de diciembre" / "Tuesday, December 1"
+  function replyDate(l){
+    var n = NAMES[l], dt = REPLY_BY, wd = n.d[dt.getUTCDay()], d = dt.getUTCDate(), mo = n.m[dt.getUTCMonth()];
+    return l === "es" ? "el " + wd + " " + d + " de " + mo : wd + ", " + mo + " " + d;
+  }
+  function timeHTML(l){ return '<time datetime="' + iso(REPLY_BY.getTime()) + '">' + replyDate(l) + "</time>"; }
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function domHTML(){ return '<span class="nw" translate="no">' + esc(DOMAIN) + "</span>"; }
+  function ext(href, html){ return '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + html + "</a>"; }
+
+  // Textos que dependen de ownerName y replyBusinessDays. Sin nombre ni plazo se leen igual de completos.
+  var DYN = {
+    es: {
+      lede: function(){
+        return (OWNER ? "Soy " + esc(OWNER) + " y este dominio es mío. " : "") +
+               "Activo digital disponible para traspaso inmediato, directo del titular. Se invitan ofertas." +
+               (REPLY_BY ? " Si me escribes hoy, te contesto a más tardar " + timeHTML("es") + "." : "");
+      },
+      t3: function(){
+        return REPLY_BY ? "Trato directo con el titular, en español o inglés. <b>Respuesta a más tardar " + timeHTML("es") + "</b>."
+                        : "Trato directo con el titular, <b>en español o inglés</b>.";
+      },
+      trust: function(){ return (REPLY_BY ? "Respuesta a más tardar " + replyDate("es") + " · " : "") + "Venta privada y directa"; },
+      ok: function(){ return "Oferta recibida. Te contesto a tu correo" + (REPLY_BY ? " a más tardar " + replyDate("es") : "") + "."; },
+      proof: function(){
+        var first = KIND === "cl"
+          ? "El " + ext(LINKS.whoisCl, "WHOIS de NIC Chile") + (OWNER ? " muestra que " + domHTML() + " está a mi nombre." : " muestra quién es el titular de " + domHTML() + ".")
+          : KIND === "g"
+          ? "Busca " + domHTML() + " en " + ext(LINKS.icann("es"), "ICANN Lookup") + ": muestra su registrador y sus fechas; los datos del titular suelen aparecer ocultos por privacidad."
+          : "La " + ext(LINKS.iana, "ficha de ." + esc(TLD) + " en la IANA") + " indica quién administra esa terminación y dónde consultar su WHOIS.";
+        return "<p>" + first + "</p><p>Y si quieres una prueba directa, mándame una palabra con tu oferta y la publico en la " +
+               ext(LINKS.txt, "configuración DNS pública de " + domHTML()) + ", algo que solo puede hacer el dueño.</p>";
+      },
+      escrow: function(){
+        return "Compra protegida con " + ext(LINKS.escrow, "Escrow.com") +
+               " (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.";
+      }
+    },
+    en: {
+      lede: function(){
+        return (OWNER ? "I’m " + esc(OWNER) + " and this domain is mine. " : "") +
+               "Digital asset available for immediate transfer, direct from the owner. Offers invited." +
+               (REPLY_BY ? " Write today and I’ll reply by " + timeHTML("en") + "." : "");
+      },
+      t3: function(){
+        return REPLY_BY ? "Deal directly with the owner, in English or Spanish. <b>Reply by " + timeHTML("en") + "</b>."
+                        : "Deal directly with the owner, <b>in English or Spanish</b>.";
+      },
+      trust: function(){ return (REPLY_BY ? "Reply by " + replyDate("en") + " · " : "") + "Private, direct sale"; },
+      ok: function(){ return "Offer received. I’ll reply to your email" + (REPLY_BY ? " by " + replyDate("en") : "") + "."; },
+      proof: function(){
+        var first = KIND === "cl"
+          ? ext(LINKS.whoisCl, "NIC Chile’s WHOIS") + (OWNER ? " shows " + domHTML() + " registered in my name." : " shows who holds " + domHTML() + ".")
+          : KIND === "g"
+          ? "Search for " + domHTML() + " on " + ext(LINKS.icann("en"), "ICANN Lookup") + ": it shows its registrar and dates; holder details are usually hidden for privacy."
+          : ext(LINKS.iana, "IANA’s page for ." + esc(TLD)) + " says who runs that ending and where to look up its WHOIS.";
+        return "<p>" + first + "</p><p>For direct proof, send me any word with your offer and I’ll publish it in " +
+               ext(LINKS.txt, "the public DNS of " + domHTML()) + ", something only the owner can do.</p>";
+      },
+      escrow: function(){
+        return "Protected purchase through " + ext(LINKS.escrow, "Escrow.com") +
+               ": you pay Escrow.com, not me, and I’m paid only once the domain is in your name.";
+      }
+    }
+  };
+
   var I18N = {
     es: {
       brand:"en venta", status_v:"Disponible", offers_v:"Invitadas",
       m_tld:"TLD", m_chars:"Caracteres", m_status:"Estado", m_offers:"Ofertas",
-      lede:"Activo digital disponible para adquisición inmediata. Transferencia directa del titular, sin intermediarios. Se invitan ofertas.",
       cta_offer:"Hacer una oferta", cta_email:"Escribir directo",
       t1_k:"Activo", t1_d:"Corto y memorable. <b>Fácil de recordar</b>, escribir y compartir.",
       t2_k:"Traspaso", t2_d:"Transferencia limpia, <b>directa del titular</b> a través del registrador.",
-      t3_k:"Contacto", t3_d:"Trato directo con el titular, <b>en 24–48 h</b>, en español o inglés.",
+      t3_k:"Contacto", t4_k:"Propiedad", t5_k:"Pago",
       form_title:"Presenta tu oferta", form_sub:"Sin precio de lista. La mejor oferta se lleva el activo.",
-      trust:"Respuesta en 24–48 h · Venta privada y directa",
       or_email:"o escribe a",
       l_name:"Nombre", l_email:"Tu email", l_amount:"Oferta (USD)", l_msg:"Mensaje (opcional)",
       ph_name:"Tu nombre o empresa", ph_email:"tucorreo@ejemplo.com", ph_amount:"Ej: 500", ph_msg:"Para qué proyecto lo quieres, plazos, etc.",
       f_submit:"Enviar oferta", f_sending:"Enviando…",
       f_note:"Sin spam · tu email solo se usa para responder esta oferta",
-      f_ok:"Oferta recibida. Te responderé a tu correo en 24–48 h.",
       f_err:"No se pudo enviar. Escribe directo a ",
       footer:"Página de venta independiente · venta privada",
       repo:"código de la página",
       mail_subject:"Oferta por "+DOMAIN,
-      mail_body:"Hola,\n\nMe interesa el dominio "+DOMAIN+".\nMi oferta (USD): \nPara qué lo quiero: \n\nGracias."
+      mail_body:(OWNER ? "Hola " + OWNER + "," : "Hola,") + "\n\nMe interesa el dominio "+DOMAIN+".\nMi oferta (USD): \nPara qué lo quiero: \n\nGracias."
     },
     en: {
       brand:"for sale", status_v:"Available", offers_v:"Invited",
       m_tld:"TLD", m_chars:"Characters", m_status:"Status", m_offers:"Offers",
-      lede:"Digital asset available for immediate acquisition. Direct transfer from the owner, no middlemen. Offers invited.",
       cta_offer:"Make an offer", cta_email:"Email directly",
       t1_k:"Asset", t1_d:"Short and memorable. <b>Easy to remember</b>, type and share.",
       t2_k:"Transfer", t2_d:"Clean handover, <b>direct from the owner</b> through the registrar.",
-      t3_k:"Contact", t3_d:"Deal directly with the owner, <b>within 24–48 h</b>, in English or Spanish.",
+      t3_k:"Contact", t4_k:"Ownership", t5_k:"Payment",
       form_title:"Submit your offer", form_sub:"No list price. Best offer takes the asset.",
-      trust:"Reply within 24–48 h · Private, direct sale",
       or_email:"or email",
       l_name:"Name", l_email:"Your email", l_amount:"Offer (USD)", l_msg:"Message (optional)",
       ph_name:"Your name or company", ph_email:"you@example.com", ph_amount:"e.g. 500", ph_msg:"What project it's for, timeline, etc.",
       f_submit:"Send offer", f_sending:"Sending…",
       f_note:"No spam · your email is only used to reply to this offer",
-      f_ok:"Offer received. I'll reply to your email within 24–48 h.",
       f_err:"Couldn't send. Email directly at ",
       footer:"Independent sale page · private sale",
       repo:"page source",
       mail_subject:"Offer for "+DOMAIN,
-      mail_body:"Hi,\n\nI'm interested in the domain "+DOMAIN+".\nMy offer (USD): \nWhat I'd use it for: \n\nThanks."
+      mail_body:(OWNER ? "Hi " + OWNER + "," : "Hi,") + "\n\nI'm interested in the domain "+DOMAIN+".\nMy offer (USD): \nWhat I'd use it for: \n\nThanks."
     }
   };
 
@@ -483,6 +655,12 @@
     $$("[data-i18n-html]").forEach(function(el){ var k=el.getAttribute("data-i18n-html"); if(t[k]!=null) el.innerHTML=t[k]; });
     $$("[data-i18n-ph]").forEach(function(el){ var k=el.getAttribute("data-i18n-ph"); if(t[k]!=null) el.setAttribute("placeholder",t[k]); });
     $$(".seg button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-lang")===l)); });
+    var d = DYN[l];
+    $(".js-lede").innerHTML = d.lede();
+    $(".js-t3").innerHTML = d.t3();
+    $(".js-trust").textContent = d.trust();
+    $(".js-proof").innerHTML = d.proof();
+    $(".js-escrow").innerHTML = d.escrow();
     try{ localStorage.setItem("landing_lang", l); }catch(e){}
     applyDomain();
   }
@@ -519,7 +697,7 @@
     data.append("access_key", CFG.web3formsKey);
     fetch(endpoint, { method:"POST", body:data, headers:{ "Accept":"application/json" } })
       .then(function(r){
-        if(r.ok){ form.reset(); applyDomain(); msg.className="form-msg ok"; msg.textContent=t.f_ok; }
+        if(r.ok){ form.reset(); applyDomain(); msg.className="form-msg ok"; msg.textContent=DYN[lang].ok(); }
         else { throw new Error("bad status"); }
       })
       .catch(function(){
@@ -532,6 +710,7 @@
   var initLang; try{ initLang = localStorage.getItem("landing_lang"); }catch(e){}
   if(!initLang){ initLang = (navigator.language||"es").toLowerCase().indexOf("es")===0 ? "es" : "en"; }
   setLang(initLang);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && refreshReplyBy()) setLang(lang); });
 
   // dispara animaciones de entrada tras el primer render (no en reduced-motion)
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){

@@ -1,14 +1,28 @@
 Third-party licenses for domain-parking-page
 ============================================
 
-This project embeds the following font inside index.html (as a base64 woff2):
+Each template embeds font subsets inside its index.html (as base64 woff2). All of
+them are licensed under the SIL Open Font License 1.1, whose full text follows.
 
-  Bricolage Grotesque (latin subset): used for display and body type.
-  The full SIL Open Font License 1.1 text follows.
+  templates/classic  Bricolage Grotesque (latin subset)
+    Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+
+  templates/letter   Piazzolla (roman and italic subsets)
+    Copyright 2018 The Piazzolla Project Authors (https://github.com/huertatipografica/piazzolla)
+
+  templates/sign     Archivo (subset)
+    Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+
+  templates/sign     Mansalva (subset, embedded under the CSS name "Aviso Mano")
+    Copyright 2019 The Mansalva Project Authors (https://github.com/carolinashort/mansalva)
+
+  templates/steps    Atkinson Hyperlegible Next (subset)
+    Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+
+Sources: https://github.com/google/fonts (ofl/piazzolla, ofl/archivo, ofl/mansalva,
+ofl/atkinsonhyperlegiblenext) and the Bricolage repository above.
 
 --------------------------------------------------------------------------
-
-Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
