@@ -247,7 +247,8 @@
     ownerName: "",
     letterDate: "",
     replyBusinessDays: 0,
-    signatureUrl: ""
+    signatureUrl: "",
+    ownerTimeZone: "America/Santiago"
   }, window.LANDING_CONFIG || {});
   var OWNER = String(CFG.ownerName || "").trim();
   var REPLY_DAYS = Math.min(365, Math.floor(Number(CFG.replyBusinessDays)) || 0);   // missing, 0, null or junk: no reply-time promise
@@ -509,8 +510,17 @@
     return r;
   }
   function longDate(d, t){ return new Intl.DateTimeFormat(t.locale, { day:"numeric", month:"long", year:"numeric" }).format(d); }
+  // Today's calendar date where the owner is, so the promised day doesn't depend on the visitor's time zone.
+  function todayInOwnerZone(){
+    try {
+      var p = new Intl.DateTimeFormat("en-CA", { timeZone: String(CFG.ownerTimeZone || "America/Santiago"), year:"numeric", month:"2-digit", day:"2-digit" }).format(new Date());
+      var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p);
+      if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    } catch (e) {}
+    return new Date();
+  }
   function replyDate(t){
-    var now = new Date(), d = addBusinessDays(now, REPLY_DAYS);
+    var now = todayInOwnerZone(), d = addBusinessDays(now, REPLY_DAYS);
     var o = { weekday:"long", day:"numeric", month:"long" };
     if (d.getFullYear() !== now.getFullYear()) o.year = "numeric";
     var s = new Intl.DateTimeFormat(t.locale, o).format(d);
