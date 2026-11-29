@@ -18,8 +18,8 @@ if [ ! -f "$SRC" ]; then
   exit 1
 fi
 
-# Quote a value as a JS string literal ("" when empty).
-str() { printf '"%s"' "$(printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"; }
+# Quote a value as a JS string literal ("" when empty). Line breaks (a stray \r pasted into the dashboard) are dropped.
+str() { printf '"%s"' "$(printf '%s' "$1" | tr -d '\r\n' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"; }
 # A non-negative integer, or null when empty or not a number.
 num() { case "$1" in ''|*[!0-9]*) printf 'null' ;; *) printf '%s' "$1" ;; esac; }
 
