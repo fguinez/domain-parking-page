@@ -22,6 +22,7 @@ for these fields:
 | `web3formsKey` | `WEB3FORMS_KEY` | string | Web3Forms access key. Without a valid key the form falls back to `mailto`. |
 | `ownerName` | `OWNER_NAME` | string, optional | Shown in first person ("I'm Ana"). Empty or missing: every text reads anonymously, with no gaps. |
 | `replyBusinessDays` | `REPLY_BUSINESS_DAYS` | number, optional | Promise a reply within N business days (weekends and Chilean holidays skipped). `0`, empty or missing: no reply promise anywhere. |
+| `ownerTimeZone` | `OWNER_TIME_ZONE` | string, optional | IANA zone used to count the reply date from the owner's today (never shown). Default `America/Santiago`. Only used when `replyBusinessDays` is set; `sign` only states the number of days. |
 
 Template-specific fields (ignored by the others):
 
@@ -30,7 +31,6 @@ Template-specific fields (ignored by the others):
 | `letter` | `letterDate` | `LETTER_DATE` | `YYYY-MM-DD` date line at the top of the letter. Empty: no date line. |
 | `letter` | `signatureUrl` | `SIGNATURE_URL` | URL of a scan of your signature (dark ink on white). Empty: no image. |
 | `steps` | `minOffer` | `MIN_OFFER` | Minimum offer in USD. `0` or empty: no minimum published. |
-| `steps` | `ownerTimeZone` | `OWNER_TIME_ZONE` | IANA zone used to compute the reply date (never shown). Default `America/Santiago`. |
 
 Every template also must:
 

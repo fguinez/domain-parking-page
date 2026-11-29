@@ -8,12 +8,12 @@ window.LANDING_CONFIG = {
 
   ownerName: "",          // opcional: tu nombre, en primera persona ("Soy Ana..."); vacío = anónimo
   replyBusinessDays: 2,   // opcional: prometer respuesta en N días hábiles; 0 o vacío = sin plazo
+  ownerTimeZone: "America/Santiago", // zona horaria para contar ese plazo (no se muestra)
 
   // Solo para el template "letter":
   letterDate: "",         // fecha de la carta, YYYY-MM-DD; vacío = sin fecha
   signatureUrl: "",       // URL de un escaneo de tu firma (tinta oscura sobre blanco)
 
   // Solo para el template "steps":
-  minOffer: 0,            // oferta mínima en US$; 0 = sin mínimo publicado
-  ownerTimeZone: "America/Santiago" // zona horaria para calcular la fecha de respuesta (no se muestra)
+  minOffer: 0             // oferta mínima en US$; 0 = sin mínimo publicado
 };

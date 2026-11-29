@@ -58,7 +58,7 @@ window.LANDING_CONFIG = {
 ```
 
 `config.example.js` also lists the few fields only some templates use (`letterDate`,
-`signatureUrl`, `minOffer`, `ownerTimeZone`).
+`signatureUrl`, `minOffer`) and `ownerTimeZone`, used to count the reply date.
 
 > The deployed `mailto` exposes the email in the public page source; that's inherent to a
 > contact page, so use a dedicated address. The `.gitignore` is what keeps it out of git history.
@@ -123,7 +123,8 @@ assets, and [`build.sh`](./build.sh) assembles `./dist` (= the chosen template's
    | `OWNER_NAME` | optional: your name, shown in first person |
    | `REPLY_BUSINESS_DAYS` | optional: promise a reply within N business days |
    | `LETTER_DATE`, `SIGNATURE_URL` | optional, `letter` only: date line and signature scan |
-   | `MIN_OFFER`, `OWNER_TIME_ZONE` | optional, `steps` only: minimum offer in USD and time zone for the reply date |
+   | `OWNER_TIME_ZONE` | optional: time zone used to count the reply date (default `America/Santiago`) |
+   | `MIN_OFFER` | optional, `steps` only: minimum offer in USD |
 4. Deploy. First push builds `./dist` and uploads it.
 
 **Changing the look**: edit `TEMPLATE`, then trigger a new build (push any commit, or retry the
