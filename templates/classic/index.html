@@ -462,7 +462,7 @@
     function add(t){ set[iso(t)] = 1; }
     [[1,1],[5,1],[5,21],[7,16],[8,15],[9,18],[9,19],[11,1],[12,8],[12,25]].forEach(function(p){ add(md(p[0], p[1])); });
     var e = easter(y); add(e - 2 * DAY); add(e - DAY);                       // Viernes y Sábado Santo
-    add(md(6, 20)); add(md(6, 21));                                          // Pueblos Indígenas: solsticio, 20 o 21 de junio
+    add(md(6, y % 4 >= 2 ? 21 : 20));                                        // Pueblos Indígenas: solsticio (20 o 21 de junio esta década)
     [[6,29],[10,12]].forEach(function(p){                                    // Ley 19.668: mar a jue al lunes de esa semana, vie al siguiente
       var t = md(p[0], p[1]), w = dow(t);
       add(w === 2 ? t - DAY : w === 3 ? t - 2 * DAY : w === 4 ? t - 3 * DAY : w === 5 ? t + 3 * DAY : t);
