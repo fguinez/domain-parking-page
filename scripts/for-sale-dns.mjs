@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+// Adds the RFC 10023 record `_for-sale.<zone> TXT "v=FORSALE1;furi=https://<zone>/"` to every
+// domain attached to this Worker. Setup and variables: see "For-sale DNS record" in README.md.
+
+import { readFileSync } from "node:fs";
+
+const API = "https://api.cloudflare.com/client/v4";
+const TOKEN = process.env.FOR_SALE_DNS_TOKEN;
+const DRY_RUN = process.argv.includes("--dry-run");
+const RECORD_NAME = "_for-sale";
+const TTL = 3600; // RFC 10023 recommends 3600 seconds or less.
+
+async function cf(path, init = {}) {
+  const res = await fetch(`${API}${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.success) {
+    const errors = (body.errors || []).map((e) => `${e.code}: ${e.message}`).join("; ");
+    throw new Error(`${init.method || "GET"} ${path} failed (HTTP ${res.status}) ${errors}`);
+  }
+  return body.result;
+}
+
+function workerName() {
+  if (process.env.WORKER_NAME) return process.env.WORKER_NAME;
+  const match = readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8").match(/"name"\s*:\s*"([^"]+)"/);
+  if (!match) throw new Error('No "name" in wrangler.jsonc; set WORKER_NAME.');
+  return match[1];
+}
+
+async function accountId() {
+  if (process.env.CLOUDFLARE_ACCOUNT_ID) return process.env.CLOUDFLARE_ACCOUNT_ID;
+  const accounts = await cf("/accounts");
+  if (accounts.length !== 1) throw new Error(`The token sees ${accounts.length} accounts; set CLOUDFLARE_ACCOUNT_ID.`);
+  return accounts[0].id;
+}
+
+// Cloudflare may return TXT content wrapped in quotes; compare without them.
+const unquote = (s) => s.replace(/^"(.*)"$/, "$1");
+
+async function main() {
+  if (!TOKEN) {
+    console.log("FOR_SALE_DNS_TOKEN is not set; skipping the _for-sale DNS records.");
+    return;
+  }
+
+  const service = workerName();
+  const account = await accountId();
+  const domains = await cf(`/accounts/${account}/workers/domains?service=${encodeURIComponent(service)}`);
+  const zones = new Map(domains.map((d) => [d.zone_id, d.zone_name]));
+  if (zones.size === 0) {
+    console.log(`No custom domains attached to the "${service}" Worker.`);
+    return;
+  }
+
+  let failed = 0;
+  for (const [zoneId, zone] of zones) {
+    const name = `${RECORD_NAME}.${zone}`;
+    const content = `v=FORSALE1;furi=https://${zone}/`;
+    try {
+      const existing = await cf(`/zones/${zoneId}/dns_records?type=TXT&name=${encodeURIComponent(name)}`);
+      if (existing.some((r) => unquote(r.content) === content)) {
+        console.log(`ok       ${name}`);
+        continue;
+      }
+      if (DRY_RUN) {
+        console.log(`would add ${name} TXT "${content}"`);
+        continue;
+      }
+      await cf(`/zones/${zoneId}/dns_records`, {
+        method: "POST",
+        body: JSON.stringify({ type: "TXT", name, content: `"${content}"`, ttl: TTL, comment: "RFC 10023 for-sale record, managed by domain-parking-page" }),
+      });
+      console.log(`added    ${name} TXT "${content}"`);
+    } catch (err) {
+      failed++;
+      console.error(`failed   ${name}: ${err.message}`);
+    }
+  }
+  if (failed) process.exit(1);
+}
+
+main().catch((err) => {
+  console.error(err.message);
+  process.exit(1);
+});

@@ -112,7 +112,8 @@ assets, and [`build.sh`](./build.sh) assembles `./dist` (= the chosen template's
    pick this repo.
 2. Set the commands:
    - **Build command:** `sh build.sh`
-   - **Deploy command:** `npx wrangler deploy`
+   - **Deploy command:** `npx wrangler deploy && node scripts/for-sale-dns.mjs`
+     (the second part is optional, see [For-sale DNS record](#for-sale-dns-record))
 3. Add the **build** variables (in the setup wizard, or later under the Worker →
    Settings → Variables & Secrets → *Build*):
    | Variable | Value |
@@ -133,6 +134,33 @@ latest build from the dashboard). Every attached domain switches at once.
 **Adding a domain** is a one-time step per domain: Worker → **Settings → Domains &
 Routes** → add a custom domain and point its DNS at Cloudflare. Every attached domain
 updates automatically on each push; you never redeploy per-domain.
+
+### For-sale DNS record
+
+[RFC 10023](https://www.rfc-editor.org/rfc/rfc10023) defines a TXT record that announces a
+domain is for sale, readable by anyone who queries its DNS:
+
+```
+_for-sale.example.com.  TXT  "v=FORSALE1;furi=https://example.com/"
+```
+
+[`scripts/for-sale-dns.mjs`](./scripts/for-sale-dns.mjs) adds it, pointing at the parking
+page, to every domain attached to the Worker. It runs after each deploy (see the deploy
+command above), so a newly attached domain gets its record on the next push. Records that
+already exist are left alone, and it never deletes any: when a domain sells, remove its
+`_for-sale` record by hand.
+
+1. Cloudflare dashboard → **My Profile → API Tokens → Create Token → Custom token** with
+   **Zone → DNS → Edit** (all zones, or just your parked ones) and
+   **Account → Workers Scripts → Read**.
+2. Add it as a **build** secret named `FOR_SALE_DNS_TOKEN`. Without it the script skips.
+3. If the token sees more than one account, also set `CLOUDFLARE_ACCOUNT_ID`.
+
+To run it by hand (`--dry-run` only prints what it would add):
+
+```bash
+FOR_SALE_DNS_TOKEN=... node scripts/for-sale-dns.mjs --dry-run
+```
 
 > Forking? Point the Cloudflare import at your fork and set your own build variables.
 > Nothing in the repo is account-specific except the Worker `name` in `wrangler.jsonc`.
