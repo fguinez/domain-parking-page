@@ -358,12 +358,16 @@
     contactEmail: "tu-correo@ejemplo.com",
     web3formsKey: "YOUR_ACCESS_KEY",
     ownerName: "",
-    replyBusinessDays: 0
+    replyBusinessDays: 0,
+    ownerTimeZone: "America/Santiago"
   }, window.LANDING_CONFIG || {});
   var OWNER = String(CFG.ownerName || "").trim();
   // Días hábiles para responder. Vacío, 0 o null: la página no promete ningún plazo.
   var REPLY_DAYS = Math.min(365, Math.floor(Number(CFG.replyBusinessDays)) || 0);
   if (REPLY_DAYS < 1) REPLY_DAYS = 0;
+  // Zona horaria del dueño para la fecha de respuesta (no se muestra); con una zona chilena se saltan los feriados de Chile.
+  var TZ = String(CFG.ownerTimeZone || "America/Santiago");
+  var CHILE = /^(America\/Santiago|America\/Punta_Arenas|Pacific\/Easter|Chile\/.+)$/.test(TZ);
 
   // Decodifica etiquetas punycode (xn--) a Unicode: xn--guiez-qta -> guiñez (RFC 3492)
   function punyDecode(input){
@@ -475,25 +479,35 @@
     return set;
   }
 
-  function todayInChile(){
+  function todayInOwnerZone(){
     try {
-      var p = new Intl.DateTimeFormat("en-CA", {timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
+      var p = new Intl.DateTimeFormat("en-CA", {timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
       var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(p);
       if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
     } catch (e) {}
     var n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
   }
 
-  var REPLY_BY = REPLY_DAYS ? (function(){
-    var t = todayInChile(), count = 0, cache = {};
+  function computeReplyBy(){
+    if (!REPLY_DAYS) return null;
+    var t = todayInOwnerZone(), count = 0, cache = {};
     while (count < REPLY_DAYS){
       t += DAY;
       var dt = new Date(t), w = dt.getUTCDay(), y = dt.getUTCFullYear();
-      if (!cache[y]) cache[y] = chileHolidays(y);
-      if (w !== 0 && w !== 6 && !cache[y][iso(t)]) count++;
+      if (CHILE && !cache[y]) cache[y] = chileHolidays(y);
+      if (w !== 0 && w !== 6 && !(CHILE && cache[y][iso(t)])) count++;
     }
     return new Date(t);
-  })() : null;
+  }
+  var REPLY_BY = computeReplyBy();
+
+  // Una pestaña abierta de un día para otro recalcula la fecha al volver a verse.
+  function refreshReplyBy(){
+    var next = computeReplyBy();
+    if ((next && next.getTime()) === (REPLY_BY && REPLY_BY.getTime())) return false;
+    REPLY_BY = next;
+    return true;
+  }
 
   var NAMES = {
     es: { d: ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],
@@ -696,6 +710,7 @@
   var initLang; try{ initLang = localStorage.getItem("landing_lang"); }catch(e){}
   if(!initLang){ initLang = (navigator.language||"es").toLowerCase().indexOf("es")===0 ? "es" : "en"; }
   setLang(initLang);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && refreshReplyBy()) setLang(lang); });
 
   // dispara animaciones de entrada tras el primer render (no en reduced-motion)
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){

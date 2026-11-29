@@ -525,7 +525,8 @@
     var n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
   }
 
-  var REPLY_BY = REPLY_DAYS && (function(){
+  function computeReplyBy(){
+    if (!REPLY_DAYS) return null;
     var t = todayInOwnerZone(), count = 0, cache = {};
     while (count < REPLY_DAYS){
       t += DAY;
@@ -534,7 +535,16 @@
       if (w !== 0 && w !== 6 && !(CHILE && cache[y][iso(t)])) count++;
     }
     return new Date(t);
-  })();
+  }
+  var REPLY_BY = computeReplyBy();
+
+  // Una pestaña abierta de un día para otro recalcula la fecha al volver a verse.
+  function refreshReplyBy(){
+    var next = computeReplyBy();
+    if ((next && next.getTime()) === (REPLY_BY && REPLY_BY.getTime())) return false;
+    REPLY_BY = next;
+    return true;
+  }
 
   var NAMES = {
     es: { d: ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],
@@ -977,6 +987,7 @@
        : ((navigator.language || "es").toLowerCase().indexOf("es") === 0 ? "es" : "en");
   setFavicon();
   render();
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && refreshReplyBy()) render(); });
 })();
 </script>
 </body>
