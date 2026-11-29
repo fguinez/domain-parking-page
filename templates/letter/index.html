@@ -250,7 +250,7 @@
     signatureUrl: ""
   }, window.LANDING_CONFIG || {});
   var OWNER = String(CFG.ownerName || "").trim();
-  var REPLY_DAYS = Math.floor(Number(CFG.replyBusinessDays)) || 0;   // missing, 0, null or junk: no reply-time promise
+  var REPLY_DAYS = Math.min(365, Math.floor(Number(CFG.replyBusinessDays)) || 0);   // missing, 0, null or junk: no reply-time promise
   if (REPLY_DAYS < 1) REPLY_DAYS = 0;
   var SIGNATURE = String(CFG.signatureUrl || "").trim();
   var LETTER_DATE = parseDate(String(CFG.letterDate || "").trim());
