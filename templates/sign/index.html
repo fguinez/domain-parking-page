@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Se vende este dominio</title>
-<meta name="description" content="Este dominio se vende directo, sin corredores. Deja tu oferta." />
+<meta name="description" content="Este dominio se vende directo. Deja tu oferta." />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#D5DCDD" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0E1416" media="(prefers-color-scheme: dark)" />
@@ -264,7 +264,7 @@
         <p class="dom hand js-dom" aria-hidden="true" translate="no">tudominio.cl</p>
         <p class="aside hand js-aside">Trato directo, escucho ofertas.</p>
       </div>
-      <p class="lede js-lede">Este dominio es mío. Déjame tu oferta y te contesto yo.</p>
+      <p class="lede js-lede">Puedes hacer una oferta para comprarlo. Dependiendo de la oferta, te respondo con un sí, un no o una contraoferta en unos días.</p>
 
       <form id="offerForm" method="post" novalidate>
         <div class="js-fields">
@@ -319,7 +319,7 @@
   <div class="wrap">
     <a class="repo" href="https://github.com/fguinez/domain-parking-page" target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-      <span class="lbl" data-t="repo">Código de esta página</span><span aria-hidden="true">&#8599;</span>
+      <span class="lbl" data-t="repo">Plantilla disponible en GitHub</span><span aria-hidden="true">&#8599;</span>
     </a>
   </div>
 </footer>
@@ -423,40 +423,42 @@
     if (l === "en") return {
       printed: "For sale",
       aside: "By owner.|Offers welcome.",
-      lede: [OWNER ? "I\u2019m " + OWNER + " and " : "The domain ",
-             { dom: true }, " is mine. Leave your offer and I\u2019ll get back to you myself" + (REPLY ? " within " + daysEn(REPLY) : "") + "."],
+      lede: [OWNER ? "I\u2019m " + OWNER + ", and I\u2019m selling " : "You can make an offer to buy ",
+             { dom: true }, (OWNER ? ". You can make an offer to buy it." : ".") +
+             " Depending on the offer, I\u2019ll reply with a yes, a no, or a counteroffer" + (REPLY ? " within " + daysEn(REPLY) : " in a few days") + "."],
       l_email: "Your email", ph_email: "name@example.com", l_amount: "Your offer in US dollars",
       send: "Send offer", sending: "Sending offer…",
       more: "Add your name or a note", l_name: "Your name or company", l_msg: "Note",
       ph_msg: "What it’s for, timing, anything you’d like me to know.",
-      escrow: ["Protected purchase, if you want it: through ", { link: LINKS.escrow, text: "Escrow.com" },
-               " you pay Escrow.com, not me, and I\u2019m paid only once the domain is in your name."],
-      fine: ["I\u2019ll only use your email to reply. If we close the deal, the transfer goes " +
+      escrow: [(KIND === "cl" ? "From Chile, a bank transfer is simplest. " : "A bank transfer is simplest. ") +
+               "But if you’d rather not pay before you have the domain, we can make a protected purchase through ", { link: LINKS.escrow, text: "Escrow.com" },
+               ": you pay Escrow.com, not me, and I’m paid only once the domain is in your name."],
+      fine: ["If we close the deal, the transfer goes " +
              (TLD === "cl" ? "through NIC\u00a0Chile." : "through the registrar.")],
       proof: (KIND === "cl"
-               ? ["To check it\u2019s mine: ", { link: LINKS.whoisCl, text: "NIC\u00a0Chile\u2019s WHOIS" },
+               ? ["To check the domain: ", { link: LINKS.whoisCl, text: "NIC\u00a0Chile\u2019s WHOIS" },
                   OWNER ? " shows " : " shows who holds ", { dom: true }, OWNER ? " registered to me." : "."]
              : KIND === "g"
-               ? ["To check it\u2019s mine: search for ", { dom: true }, " on ", { link: LINKS.icann("en"), text: "ICANN Lookup" },
+               ? ["To check the domain: search for ", { dom: true }, " on ", { link: LINKS.icann("en"), text: "ICANN Lookup" },
                   ", which shows its registrar and dates; holder details are usually hidden for privacy."]
-               : ["To check it\u2019s mine: ", { link: LINKS.iana, text: "IANA\u2019s page for ." + TLD },
+               : ["To check the domain: ", { link: LINKS.iana, text: "IANA\u2019s page for ." + TLD },
                   " says who runs that ending and where to look up its WHOIS."])
              .concat([" For direct proof, send me any word in your note and I\u2019ll publish it in ",
                       { link: LINKS.txt, text: "the public settings of ", dom: true }, ", something only the owner can do."]),
       strips_a: "Tear off a strip to take my email with you, or write to me directly at ", strips_b: ".",
       strips_group: "Strips with my email", strip_label: "Copy my email, " + EMAIL,
       copied: "Copied: " + EMAIL, copy_fail: "Couldn’t copy it. My email is " + EMAIL,
-      done_hand: "Got it!", done_text: function(e){ return "I’ll reply to " + e + (REPLY ? " within " + daysEn(REPLY) : "") + "."; },
+      done_hand: "Got it!", done_text: function(e){ return "I’ll reply to " + e + (REPLY ? " within " + daysEn(REPLY) : " in a few days") + "."; },
       again: "Make another offer",
       err_a: "It didn’t go through from here. Email me at ", err_b: "; the message already includes your offer.",
       v_email_empty: "Your email is missing. I need it to reply.", v_email_bad: "That email looks incomplete.",
       v_amount_empty: "The amount is missing. A rough figure is fine.",
       v_amount_bad: "Just the number is enough, for example 1500.",
       lang_group: "Language", theme_dark: "Use dark theme", theme_light: "Use light theme",
-      repo: "Source code of this page",
+      repo: "Template available on GitHub",
       title: DOMAIN + " for sale",
-      desc: (OWNER ? OWNER + " is selling " + DOMAIN + " directly, with no broker. Leave an offer" + (REPLY ? " and get a reply within " + daysEn(REPLY) : "")
-                   : "I\u2019m selling " + DOMAIN + " directly, with no broker. Leave an offer" + (REPLY ? " and I\u2019ll reply within " + daysEn(REPLY) : "")) + ".",
+      desc: (OWNER ? OWNER + " is selling " + DOMAIN + " directly. Leave an offer" + (REPLY ? " and get a reply within " + daysEn(REPLY) : "")
+                   : "I\u2019m selling " + DOMAIN + " directly. Leave an offer" + (REPLY ? " and I\u2019ll reply within " + daysEn(REPLY) : "")) + ".",
       mail_subject: "Offer for " + DOMAIN,
       mail_body: function(amount, msg){
         return (OWNER ? "Hi " + OWNER + "," : "Hi,") + "\n\nI’m interested in " + DOMAIN + "." +
@@ -468,40 +470,42 @@
     return {
       printed: "Se vende",
       aside: "Trato directo,|escucho ofertas.",
-      lede: [OWNER ? "Soy " + OWNER + " y " : "El dominio ",
-             { dom: true }, " es mío. Déjame tu oferta y te contesto yo" + (REPLY ? " en " + daysEs(REPLY) : "") + "."],
+      lede: [OWNER ? "Soy " + OWNER + " y vendo " : "Puedes hacer una oferta para comprar ",
+             { dom: true }, (OWNER ? ". Puedes hacer una oferta para comprarlo." : ".") +
+             " Dependiendo de la oferta, te respondo con un sí, un no o una contraoferta" + (REPLY ? " en " + daysEs(REPLY) : " en unos días") + "."],
       l_email: "Tu correo", ph_email: "nombre@correo.cl", l_amount: "Tu oferta en dólares",
       send: "Enviar oferta", sending: "Enviando oferta…",
       more: "Agregar tu nombre o un mensaje", l_name: "Tu nombre o el de tu empresa", l_msg: "Mensaje",
       ph_msg: "Para qué lo quieres, plazos, lo que quieras contarme.",
-      escrow: ["Compra protegida, si la quieres: con ", { link: LINKS.escrow, text: "Escrow.com" },
-               " (sitio en inglés) le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre."],
-      fine: ["Uso tu correo solo para responderte. Si cerramos trato, el traspaso se hace " +
+      escrow: [(KIND === "cl" ? "Desde Chile, lo más simple" : "Lo más simple") + " es una transferencia bancaria. " +
+               "Pero si prefieres no pagar antes de tener el dominio, podemos hacer una compra protegida con ", { link: LINKS.escrow, text: "Escrow.com" },
+               ": le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre."],
+      fine: ["Si cerramos trato, el traspaso se hace " +
              (TLD === "cl" ? "en NIC\u00a0Chile." : "con el registrador.")],
       proof: (KIND === "cl"
-               ? ["Para comprobar que es mío: el ", { link: LINKS.whoisCl, text: "WHOIS de NIC\u00a0Chile" },
+               ? ["Para comprobar el dominio: el ", { link: LINKS.whoisCl, text: "WHOIS de NIC\u00a0Chile" },
                   OWNER ? " muestra que " : " muestra quién es el titular de ", { dom: true }, OWNER ? " está a mi nombre." : "."]
              : KIND === "g"
-               ? ["Para comprobar que es mío: busca ", { dom: true }, " en ", { link: LINKS.icann("es"), text: "ICANN Lookup" },
+               ? ["Para comprobar el dominio: busca ", { dom: true }, " en ", { link: LINKS.icann("es"), text: "ICANN Lookup" },
                   ", que muestra su registrador y sus fechas; los datos del titular suelen aparecer ocultos por privacidad."]
-               : ["Para comprobar que es mío: la ", { link: LINKS.iana, text: "ficha de ." + TLD + " en la IANA" },
+               : ["Para comprobar el dominio: la ", { link: LINKS.iana, text: "ficha de ." + TLD + " en la IANA" },
                   " indica quién administra esa terminación y dónde consultar su WHOIS."])
              .concat([" Y si quieres una prueba directa, mándame una palabra en tu mensaje y la publico en la ",
                       { link: LINKS.txt, text: "configuración pública de ", dom: true }, ", algo que solo puede hacer el dueño."]),
       strips_a: "Arranca un papelito y te llevas mi correo, o escríbeme directo a ", strips_b: ".",
       strips_group: "Papelitos con mi correo", strip_label: "Copiar mi correo, " + EMAIL,
       copied: "Copiado: " + EMAIL, copy_fail: "No pude copiarlo. Mi correo es " + EMAIL,
-      done_hand: "¡Recibida!", done_text: function(e){ return "Te contesto a " + e + (REPLY ? " en " + daysEs(REPLY) : "") + "."; },
+      done_hand: "¡Recibida!", done_text: function(e){ return "En unos días te contesto a " + e + "."; },
       again: "Hacer otra oferta",
       err_a: "No se pudo enviar desde aquí. Escríbeme a ", err_b: "; el correo ya va con tu oferta.",
       v_email_empty: "Falta tu correo. Lo necesito para responderte.", v_email_bad: "Ese correo parece incompleto.",
       v_amount_empty: "Falta el monto. Una cifra aproximada sirve.",
       v_amount_bad: "Basta con el número, por ejemplo 1500.",
       lang_group: "Idioma", theme_dark: "Usar tema oscuro", theme_light: "Usar tema claro",
-      repo: "Código de esta página",
+      repo: "Plantilla disponible en GitHub",
       title: "Se vende " + DOMAIN,
-      desc: (OWNER ? OWNER + " vende " + DOMAIN + " directo, sin corredores. Deja tu oferta" + (REPLY ? " y te contesta en " + daysEs(REPLY) : "")
-                   : "Vendo " + DOMAIN + " directo, sin corredores. Deja tu oferta" + (REPLY ? " y te contesto en " + daysEs(REPLY) : "")) + ".",
+      desc: (OWNER ? OWNER + " vende " + DOMAIN + " directo. Deja tu oferta" + (REPLY ? " y te contesta en " + daysEs(REPLY) : "")
+                   : "Vendo " + DOMAIN + " directo. Deja tu oferta" + (REPLY ? " y te contesto en " + daysEs(REPLY) : "")) + ".",
       mail_subject: "Oferta por " + DOMAIN,
       mail_body: function(amount, msg){
         return (OWNER ? "Hola, " + OWNER + ":" : "Hola:") + "\n\nMe interesa " + DOMAIN + "." +
