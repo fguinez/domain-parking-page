@@ -989,7 +989,7 @@
        : ((navigator.language || "es").toLowerCase().indexOf("es") === 0 ? "es" : "en");
   setFavicon();
   render();
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden && refreshReplyBy()) render(); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && state !== "sent" && refreshReplyBy()) render(); });
 })();
 </script>
 </body>
