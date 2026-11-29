@@ -264,7 +264,7 @@
         <p class="dom hand js-dom" aria-hidden="true" translate="no">tudominio.cl</p>
         <p class="aside hand js-aside">Trato directo, escucho ofertas.</p>
       </div>
-      <p class="lede js-lede">Puedes hacer una oferta para comprarlo. Dependiendo de la oferta, te respondo con un sí, un no o una contraoferta en unos días.</p>
+      <p class="lede js-lede">Puedes hacer una oferta para comprar tudominio.cl. Dependiendo de la oferta, te respondo con un sí, un no o una contraoferta en unos días.</p>
 
       <form id="offerForm" method="post" novalidate>
         <div class="js-fields">
@@ -495,7 +495,7 @@
       strips_a: "Arranca un papelito y te llevas mi correo, o escríbeme directo a ", strips_b: ".",
       strips_group: "Papelitos con mi correo", strip_label: "Copiar mi correo, " + EMAIL,
       copied: "Copiado: " + EMAIL, copy_fail: "No pude copiarlo. Mi correo es " + EMAIL,
-      done_hand: "¡Recibida!", done_text: function(e){ return "En unos días te contesto a " + e + "."; },
+      done_hand: "¡Recibida!", done_text: function(e){ return (REPLY ? "Te contesto a " + e + " en " + daysEs(REPLY) : "En unos días te contesto a " + e) + "."; },
       again: "Hacer otra oferta",
       err_a: "No se pudo enviar desde aquí. Escríbeme a ", err_b: "; el correo ya va con tu oferta.",
       v_email_empty: "Falta tu correo. Lo necesito para responderte.", v_email_bad: "Ese correo parece incompleto.",
