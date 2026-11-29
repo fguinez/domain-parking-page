@@ -586,7 +586,7 @@
   // El dominio solo se corta después de un guion, nunca a mitad de palabra ni antes del TLD.
   function domainGroups(d){
     var out = [];
-    d.split(/(?<=-)/).forEach(function(seg, i){ if (i) out.push("\n"); out.push(seg); });
+    d.split("-").forEach(function(seg, i, a){ if (i) out.push("\n"); out.push(i < a.length - 1 ? seg + "-" : seg); });
     return out;
   }
 
