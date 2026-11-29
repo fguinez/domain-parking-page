@@ -146,9 +146,10 @@ _for-sale.example.com.  TXT  "v=FORSALE1;furi=https://example.com/"
 
 [`scripts/for-sale-dns.mjs`](./scripts/for-sale-dns.mjs) adds it, pointing at the parking
 page, to every domain attached to the Worker. It runs after each deploy (see the deploy
-command above), so a newly attached domain gets its record on the next push. Records that
-already exist are left alone, and it never deletes any: when a domain sells, remove its
-`_for-sale` record by hand.
+command above), so a newly attached domain gets its record on the next push. A zone that
+already has a `_for-sale` record is left alone (so you can hand-edit it, e.g. to add an
+`fval=` price), and the script never deletes any: when a domain sells, remove its
+`_for-sale` record by hand. If only a subdomain is attached, `furi` points at it.
 
 1. Cloudflare dashboard → **My Profile → API Tokens → Create Token → Custom token** with
    **Zone → DNS → Edit** (all zones, or just your parked ones) and

@@ -49,20 +49,24 @@ async function main() {
   const service = workerName();
   const account = await accountId();
   const domains = await cf(`/accounts/${account}/workers/domains?service=${encodeURIComponent(service)}`);
-  const zones = new Map(domains.map((d) => [d.zone_id, d.zone_name]));
+  // One record per zone; furi points at the apex if it's attached, else at an attached subdomain the Worker serves.
+  const zones = new Map();
+  for (const d of domains) {
+    if (!zones.has(d.zone_id) || d.hostname === d.zone_name) zones.set(d.zone_id, { zone: d.zone_name, host: d.hostname });
+  }
   if (zones.size === 0) {
     console.log(`No custom domains attached to the "${service}" Worker.`);
     return;
   }
 
   let failed = 0;
-  for (const [zoneId, zone] of zones) {
+  for (const [zoneId, { zone, host }] of zones) {
     const name = `${RECORD_NAME}.${zone}`;
-    const content = `v=FORSALE1;furi=https://${zone}/`;
+    const content = `v=FORSALE1;furi=https://${host}/`;
     try {
       const existing = await cf(`/zones/${zoneId}/dns_records?type=TXT&name=${encodeURIComponent(name)}`);
-      if (existing.some((r) => unquote(r.content) === content)) {
-        console.log(`ok       ${name}`);
+      if (existing.some((r) => unquote(r.content).startsWith("v=FORSALE1;"))) {
+        console.log(`exists   ${name} (left alone)`);
         continue;
       }
       if (DRY_RUN) {
