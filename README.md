@@ -20,7 +20,8 @@ switching looks is a one-variable change.
 | A hand-lettered orange "SE VENDE" sign with tear-off strips that copy your email. | A plain public-service page: the purchase step by step, ownership proof and FAQ. |
 
 Phone and dark-mode captures of each one are in [`docs/templates/`](./docs/templates/).
-Regenerate them all with `sh scripts/screenshots.sh` (needs Google Chrome).
+Regenerate them all with `sh scripts/screenshots.sh` (needs macOS for `sips`, and Google Chrome;
+set `CHROME` to use another browser path).
 
 ## What every template does
 
