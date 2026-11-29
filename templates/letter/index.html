@@ -533,10 +533,19 @@
     });
   }
 
-  function amountDigits(v){ return String(v || "").replace(/\D/g, ""); }
+  // "1500", "1.500", "1,500.50" or "1500,5" (with or without US$/USD); null when empty, NaN when unreadable.
+  function parseAmount(v){
+    var s = String(v || "").replace(/us\s*\$|usd|\$|d[oó]lares|dollars/gi, "").replace(/\s+/g, "");
+    if (!s) return null;
+    if (/^\d{1,3}([.,]\d{3})+$/.test(s)) return Number(s.replace(/[.,]/g, ""));
+    if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s)) return Number(s.replace(/,/g, ""));
+    if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s)) return Number(s.replace(/\./g, "").replace(",", "."));
+    if (/^\d+([.,]\d{1,2})?$/.test(s)) return Number(s.replace(",", "."));
+    return NaN;
+  }
   function amountText(v){
-    var digits = amountDigits(v);
-    return digits ? new Intl.NumberFormat(I18N[lang].locale).format(Number(digits)) : String(v || "").trim();
+    var n = parseAmount(v);
+    return n > 0 ? new Intl.NumberFormat(I18N[lang].locale, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n) : String(v || "").trim();
   }
 
   function offerMailto(d){
@@ -687,7 +696,7 @@
   }
   function checkAmount(){
     var v = amountIn.value.trim();
-    return !v ? "err_amount_empty" : !amountDigits(v) ? "err_amount_bad" : "";
+    return !v ? "err_amount_empty" : !(parseAmount(v) > 0) ? "err_amount_bad" : "";
   }
   function showError(field, input, key){
     errors[field] = key;

@@ -451,6 +451,7 @@
       err_a: "It didn’t go through from here. Email me at ", err_b: "; the message already includes your offer.",
       v_email_empty: "Your email is missing. I need it to reply.", v_email_bad: "That email looks incomplete.",
       v_amount_empty: "The amount is missing. A rough figure is fine.",
+      v_amount_bad: "Just the number is enough, for example 1500.",
       lang_group: "Language", theme_dark: "Use dark theme", theme_light: "Use light theme",
       repo: "Source code of this page",
       title: DOMAIN + " for sale",
@@ -495,6 +496,7 @@
       err_a: "No se pudo enviar desde aquí. Escríbeme a ", err_b: "; el correo ya va con tu oferta.",
       v_email_empty: "Falta tu correo. Lo necesito para responderte.", v_email_bad: "Ese correo parece incompleto.",
       v_amount_empty: "Falta el monto. Una cifra aproximada sirve.",
+      v_amount_bad: "Basta con el número, por ejemplo 1500.",
       lang_group: "Idioma", theme_dark: "Usar tema oscuro", theme_light: "Usar tema claro",
       repo: "Código de esta página",
       title: "Se vende " + DOMAIN,
@@ -791,7 +793,17 @@
   // ---------- oferta ----------
   var form = $("#offerForm"), msg = $(".js-msg"), sendBtn = form.querySelector(".send");
   var emailIn = $("#f-email"), amountIn = $("#f-amount");
-  function digitsOf(v){ return String(v || "").replace(/[.,]\d{1,2}\s*$/, "").replace(/\D/g, "").replace(/^0+(?=\d)/, ""); }
+  // "1500", "1.500", "1,500.50" o "1500,5" (con o sin US$); null si está vacío, NaN si no se entiende.
+  function parseAmount(v){
+    var s = String(v || "").replace(/us\s*\$|usd|\$|d[oó]lares|dollars/gi, "").replace(/\s+/g, "");
+    if (!s) return null;
+    if (/^\d{1,3}([.,]\d{3})+$/.test(s)) return Number(s.replace(/[.,]/g, ""));
+    if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s)) return Number(s.replace(/,/g, ""));
+    if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s)) return Number(s.replace(/\./g, "").replace(",", "."));
+    if (/^\d+([.,]\d{1,2})?$/.test(s)) return Number(s.replace(",", "."));
+    return NaN;
+  }
+  function money(n){ return n.toLocaleString(T.locale, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function setError(input, text){
     var f = input.closest(".f"), e = $("#" + input.getAttribute("aria-describedby"));
     f.classList.toggle("bad", !!text);
@@ -802,15 +814,16 @@
   emailIn.addEventListener("input", function(){ if (emailIn.getAttribute("aria-invalid")) setError(emailIn, ""); });
   amountIn.addEventListener("input", function(){ if (amountIn.getAttribute("aria-invalid")) setError(amountIn, ""); });
   amountIn.addEventListener("blur", function(){
-    var d = digitsOf(amountIn.value);
-    if (d) amountIn.value = Number(d).toLocaleString(T.locale);
+    var n = parseAmount(amountIn.value);
+    if (n > 0) amountIn.value = money(n);
   });
   function validate(){
-    var bad = null, ev = emailIn.value.trim(), d = digitsOf(amountIn.value);
+    var bad = null, ev = emailIn.value.trim(), n = parseAmount(amountIn.value);
     if (!ev){ setError(emailIn, T.v_email_empty); bad = bad || emailIn; }
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ev)){ setError(emailIn, T.v_email_bad); bad = bad || emailIn; }
     else setError(emailIn, "");
-    if (!d || d === "0"){ setError(amountIn, T.v_amount_empty); bad = bad || amountIn; }
+    if (n === null){ setError(amountIn, T.v_amount_empty); bad = bad || amountIn; }
+    else if (!(n > 0)){ setError(amountIn, T.v_amount_bad); bad = bad || amountIn; }
     else setError(amountIn, "");
     if (bad) bad.focus();
     return !bad;
@@ -820,7 +833,7 @@
     if (form.querySelector('input[name="botcheck"]').value) return;
     if (!validate()) return;
     msg.textContent = "";
-    var who = emailIn.value.trim(), amount = digitsOf(amountIn.value), note = $("#f-msg").value.trim();
+    var who = emailIn.value.trim(), amount = String(parseAmount(amountIn.value)), note = $("#f-msg").value.trim();
     var data = new FormData(form);
     data.set("offer_usd", amount);
     data.append("access_key", CFG.web3formsKey);
@@ -838,7 +851,7 @@
         done.focus();
       })
       .catch(function(){
-        var shown = Number(amount).toLocaleString(T.locale);
+        var shown = money(Number(amount));
         msg.textContent = "";
         msg.appendChild(document.createTextNode(T.err_a));
         var a = document.createElement("a"); a.href = mailtoHref(shown, note); a.textContent = EMAIL; a.setAttribute("translate", "no");
