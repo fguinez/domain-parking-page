@@ -20,8 +20,15 @@ fi
 
 # Quote a value as a JS string literal ("" when empty). Line breaks (a stray \r pasted into the dashboard) are dropped.
 str() { printf '"%s"' "$(printf '%s' "$1" | tr -d '\r\n' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"; }
-# A non-negative integer, or null when empty or not a number.
-num() { case "$1" in ''|*[!0-9]*) printf 'null' ;; *) printf '%s' "$1" ;; esac; }
+# A non-negative integer, or null when empty. Anything else warns and becomes null.
+num() {
+  v="$(printf '%s' "$2" | tr -d '[:space:]')"
+  case "$v" in
+    '') printf 'null' ;;
+    *[!0-9]*) echo "Warning: $1=\"$2\" is not a whole number; ignoring it." >&2; printf 'null' ;;
+    *) printf '%s' "$v" ;;
+  esac
+}
 
 rm -rf dist
 mkdir -p dist
@@ -39,10 +46,10 @@ window.LANDING_CONFIG = {
   contactEmail: $(str "${CONTACT_EMAIL}"),
   web3formsKey: $(str "${WEB3FORMS_KEY}"),
   ownerName: $(str "${OWNER_NAME}"),
-  replyBusinessDays: $(num "${REPLY_BUSINESS_DAYS}"),
+  replyBusinessDays: $(num REPLY_BUSINESS_DAYS "${REPLY_BUSINESS_DAYS}"),
   letterDate: $(str "${LETTER_DATE}"),
   signatureUrl: $(str "${SIGNATURE_URL}"),
-  minOffer: $(num "${MIN_OFFER}"),
+  minOffer: $(num MIN_OFFER "${MIN_OFFER}"),
   ownerTimeZone: $(str "${OWNER_TIME_ZONE:-America/Santiago}")
 };
 EOF
