@@ -356,7 +356,7 @@
 
         <li class="step" id="step3">
           <h3 data-i18n="s3_h">Pagas por transferencia o con Escrow.com</h3>
-          <p id="s3-p">Desde Chile, lo más simple es una transferencia bancaria. Si prefieres no pagar antes de tener el dominio, puedes hacer una compra protegida con <a class="out" href="https://www.escrow.com/domains/how-it-works" target="_blank" rel="noopener noreferrer">Escrow.com</a> (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.</p>
+          <p id="s3-p">Lo más simple es una transferencia bancaria. Si prefieres no pagar antes de tener el dominio, puedes hacer una compra protegida con <a class="out" href="https://www.escrow.com/domains/how-it-works" target="_blank" rel="noopener noreferrer">Escrow.com</a> (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.</p>
         </li>
 
         <li class="step" id="step4">
@@ -618,7 +618,7 @@
       s2_h: function(){ return "Te contesto con un sí, un no o una contraoferta"; },
       s2_p: function(){ return "Leo cada oferta y te escribo yo" + (REPLY_DAYS ? ", en " + daysText("es") + " como máximo." : "."); },
       s3_h: "Pagas por transferencia o con Escrow.com",
-      s3_p: function(){ return "Desde Chile, lo más simple es una transferencia bancaria. Si prefieres no pagar antes de tener el dominio, puedes hacer una compra protegida con " + ext(LINKS.escrow, "Escrow.com", "es") + " (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre."; },
+      s3_p: function(){ return (KIND === "cl" ? "Desde Chile, lo más simple" : "Lo más simple") + " es una transferencia bancaria. Si prefieres no pagar antes de tener el dominio, puedes hacer una compra protegida con " + ext(LINKS.escrow, "Escrow.com", "es") + " (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre."; },
       s4_h: { cl: function(){ return "Cambiamos el titular en NIC Chile"; },
               g:  function(){ return "Te lo paso en el registrador"; },
               cc: function(){ return "Lo traspasamos según las reglas de " + tldHTML(); } },
@@ -637,7 +637,7 @@
            MIN ? "Sí, " + money("es", MIN) + ". Las ofertas menores no las reviso; todas las demás reciben respuesta."
                : "No publico un precio. Si tu oferta queda lejos de lo que espero, te lo digo con una cifra concreta, para que ninguno de los dos quede adivinando."],
           ["¿En qué moneda se paga?",
-           "En dólares estadounidenses, para comparar todas las ofertas en la misma moneda. Si pagas desde Chile, lo pasamos a pesos con el dólar observado del día del pago."],
+           "En dólares estadounidenses, para comparar todas las ofertas en la misma moneda." + (KIND === "cl" ? " Si pagas desde Chile, lo pasamos a pesos con el dólar observado del día del pago." : "")],
           ["¿Cuánto demora el traspaso?",
            KIND === "cl" ? "Hago el cambio de titular el mismo día hábil en que veo el pago. Lo que falta depende de ti: aceptar la invitación de NIC Chile dentro del plazo que ellos indican."
            : KIND === "g" ? "Si estamos en el mismo registrador, te lo paso el mismo día hábil en que veo el pago. Si lo llevas a otro registrador, el traslado puede tardar varios días, según los plazos de cada uno."
@@ -702,7 +702,7 @@
       s2_h: function(){ return "I reply with a yes, a no, or a counteroffer"; },
       s2_p: function(){ return "I read every offer and reply myself" + (REPLY_DAYS ? " within " + daysText("en") + "." : "."); },
       s3_h: "You pay by bank transfer or through Escrow.com",
-      s3_p: function(){ return "From Chile, a bank transfer is simplest. If you’d rather not pay before you have the domain, you can make a protected purchase through " + ext(LINKS.escrow, "Escrow.com", "en") + ": you pay Escrow.com, not me, and I’m paid only once the domain is in your name."; },
+      s3_p: function(){ return (KIND === "cl" ? "From Chile, a bank transfer is simplest." : "A bank transfer is simplest.") + " If you’d rather not pay before you have the domain, you can make a protected purchase through " + ext(LINKS.escrow, "Escrow.com", "en") + ": you pay Escrow.com, not me, and I’m paid only once the domain is in your name."; },
       s4_h: { cl: function(){ return "We change the holder at NIC Chile"; },
               g:  function(){ return "I hand it over at the registrar"; },
               cc: function(){ return "We transfer it under the " + tldHTML() + " rules"; } },
@@ -721,7 +721,7 @@
            MIN ? "Yes, " + money("en", MIN) + ". I don’t review offers below that; every other offer gets a reply."
                : "I don’t publish one. If your offer is far from what I have in mind, I’ll tell you with an actual number, so neither of us is left guessing."],
           ["Which currency do I pay in?",
-           "US dollars, so every offer is compared in the same currency. If you pay from Chile, we convert it to pesos at the <span lang=\"es\">dólar observado</span>, the Central Bank of Chile’s reference rate, on the day you pay."],
+           "US dollars, so every offer is compared in the same currency." + (KIND === "cl" ? " If you pay from Chile, we convert it to pesos at the <span lang=\"es\">dólar observado</span>, the Central Bank of Chile’s reference rate, on the day you pay." : "")],
           ["How long does the transfer take?",
            KIND === "cl" ? "I change the holder on the same business day I see the payment. The rest is up to you: accepting NIC Chile’s invitation within the deadline they give."
            : KIND === "g" ? "If we’re on the same registrar, I move it on the same business day I see the payment. If you take it to another registrar, the transfer can take several days, depending on each registrar."
