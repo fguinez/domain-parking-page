@@ -1,21 +1,50 @@
 #!/usr/bin/env sh
-# Cloudflare Workers "Build command": assembles ./dist = index.html + config.js.
+# Cloudflare Workers "Build command": assembles ./dist = templates/$TEMPLATE/index.html + config.js.
 #
-# config.js is generated here from BUILD variables (set in the Cloudflare dashboard →
-# your Worker → Settings, "Build" variables & secrets: CONTACT_EMAIL, WEB3FORMS_KEY).
-# That's how your personal data stays out of this public repo; it's injected at build
-# time, never committed. Then `npx wrangler deploy` uploads ./dist (see wrangler.jsonc).
+# TEMPLATE picks the look (a folder under templates/, default "classic"). config.js is
+# generated here from BUILD variables (Cloudflare dashboard → your Worker → Settings →
+# Variables & Secrets → Build), so your personal data stays out of this public repo.
+# Then `npx wrangler deploy` uploads ./dist (see wrangler.jsonc).
+#
+# Locally, if CONTACT_EMAIL is unset and ./config.js exists, that file is used as is.
 set -e
 
+TEMPLATE="${TEMPLATE:-classic}"
+SRC="templates/${TEMPLATE}/index.html"
+
+if [ ! -f "$SRC" ]; then
+  echo "Unknown TEMPLATE \"${TEMPLATE}\". Available:" >&2
+  for d in templates/*/; do [ -f "${d}index.html" ] && echo "  $(basename "$d")" >&2; done
+  exit 1
+fi
+
+# Quote a value as a JS string literal ("" when empty).
+str() { printf '"%s"' "$(printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"; }
+# A non-negative integer, or null when empty or not a number.
+num() { case "$1" in ''|*[!0-9]*) printf 'null' ;; *) printf '%s' "$1" ;; esac; }
+
+rm -rf dist
 mkdir -p dist
-cp index.html dist/
+cp "$SRC" dist/index.html
+
+if [ -z "${CONTACT_EMAIL}" ] && [ -f config.js ]; then
+  cp config.js dist/config.js
+  echo "Built dist/ with template \"${TEMPLATE}\" and the local config.js"
+  exit 0
+fi
 
 cat > dist/config.js <<EOF
 // Generated at build time from Cloudflare build variables; never committed.
 window.LANDING_CONFIG = {
-  contactEmail: "${CONTACT_EMAIL}",
-  web3formsKey: "${WEB3FORMS_KEY}"
+  contactEmail: $(str "${CONTACT_EMAIL}"),
+  web3formsKey: $(str "${WEB3FORMS_KEY}"),
+  ownerName: $(str "${OWNER_NAME}"),
+  replyBusinessDays: $(num "${REPLY_BUSINESS_DAYS}"),
+  letterDate: $(str "${LETTER_DATE}"),
+  signatureUrl: $(str "${SIGNATURE_URL}"),
+  minOffer: $(num "${MIN_OFFER}"),
+  ownerTimeZone: $(str "${OWNER_TIME_ZONE:-America/Santiago}")
 };
 EOF
 
-echo "Built dist/: index.html + config.js (contactEmail=${CONTACT_EMAIL:-<unset>})"
+echo "Built dist/ with template \"${TEMPLATE}\" (contactEmail=${CONTACT_EMAIL:-<unset>})"
