@@ -151,6 +151,8 @@ command above), so a newly attached domain gets its record on the next push. A z
 already has a `_for-sale` record is left alone (so you can hand-edit it, e.g. to add an
 `fval=` price), and the script never deletes any: when a domain sells, remove its
 `_for-sale` record by hand. If only a subdomain is attached, `furi` points at it.
+Errors (a bad token, a Cloudflare outage) only print a warning: the page is already
+deployed by then, so the build still passes. Check the build log if a record is missing.
 
 1. Cloudflare dashboard → **My Profile → API Tokens → Create Token → Custom token** with
    **Zone → DNS → Edit** (all zones, or just your parked ones) and

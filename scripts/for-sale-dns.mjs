@@ -81,10 +81,10 @@ async function main() {
       console.error(`failed   ${name}: ${err.message}`);
     }
   }
-  if (failed) process.exit(1);
+  // Warn only: the Worker is already deployed, so a DNS hiccup must not mark the build as failed.
+  if (failed) console.warn(`Warning: ${failed} _for-sale record(s) could not be added; see above.`);
 }
 
 main().catch((err) => {
-  console.error(err.message);
-  process.exit(1);
+  console.warn(`Warning: _for-sale DNS records not updated: ${err.message}`);
 });
