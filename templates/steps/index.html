@@ -642,9 +642,6 @@
       faq_h: "Preguntas frecuentes",
       faq: function(){
         return [
-          ["¿Hay un precio mínimo?",
-           MIN ? "Sí, " + money("es", MIN) + ". Las ofertas menores no las reviso; todas las demás reciben respuesta."
-               : "No publico un precio. Si tu oferta queda lejos de lo que espero, te lo digo con una cifra concreta, para que ninguno de los dos quede adivinando."],
           ["¿En qué moneda se paga?",
            "En dólares estadounidenses, para comparar todas las ofertas en la misma moneda." + (KIND === "cl" ? " Si pagas desde Chile, lo pasamos a pesos con el dólar observado del día del pago." : "")],
           ["¿Cuánto demora el traspaso?",
@@ -724,9 +721,6 @@
       faq_h: "Common questions",
       faq: function(){
         return [
-          ["Is there a minimum price?",
-           MIN ? "Yes, " + money("en", MIN) + ". I don’t review offers below that; every other offer gets a reply."
-               : "I don’t publish one. If your offer is far from what I have in mind, I’ll tell you with an actual number, so neither of us is left guessing."],
           ["Which currency do I pay in?",
            "US dollars, so every offer is compared in the same currency." + (KIND === "cl" ? " If you pay from Chile, we convert it to pesos at the <span lang=\"es\">dólar observado</span>, the Central Bank of Chile’s reference rate, on the day you pay." : "")],
           ["How long does the transfer take?",
