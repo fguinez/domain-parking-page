@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Adds the RFC 10023 record `_for-sale.<zone> TXT "v=FORSALE1;furi=https://<zone>/"` to every
+// Adds the RFC 10023 record `_for-sale.<zone> TXT "v=FORSALE1;furi=https://<host>/"` to every
 // domain attached to this Worker. Setup and variables: see "For-sale DNS record" in README.md.
 
 import { readFileSync } from "node:fs";
