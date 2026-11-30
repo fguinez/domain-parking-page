@@ -643,7 +643,7 @@
       faq: function(){
         return [
           ["¿En qué moneda se paga?",
-           "En dólares estadounidenses, para comparar todas las ofertas en la misma moneda." + (KIND === "cl" ? " Si pagas desde Chile, lo pasamos a pesos con el dólar observado del día del pago." : "")],
+           "Las ofertas se hacen en dólares, para comparar todas las ofertas en la misma moneda." + (KIND === "cl" ? " Si pagas desde Chile, podemos convertir el monto a pesos de acuerdo al valor de mercado." : "")],
           ["¿Cuánto demora el traspaso?",
            KIND === "cl" ? "Hago el cambio de titular el mismo día hábil en que veo el pago. Lo que falta depende de ti: aceptar la invitación de NIC Chile dentro del plazo que ellos indican."
            : KIND === "g" ? "Si estamos en el mismo registrador, te lo paso el mismo día hábil en que veo el pago. Si lo llevas a otro registrador, el traslado puede tardar varios días, según los plazos de cada uno."
@@ -722,7 +722,7 @@
       faq: function(){
         return [
           ["Which currency do I pay in?",
-           "US dollars, so every offer is compared in the same currency." + (KIND === "cl" ? " If you pay from Chile, we convert it to pesos at the <span lang=\"es\">dólar observado</span>, the Central Bank of Chile’s reference rate, on the day you pay." : "")],
+           "Offers are made in US dollars, so every offer is compared in the same currency." + (KIND === "cl" ? " If you pay from Chile, we can convert the amount to pesos at the market rate." : "")],
           ["How long does the transfer take?",
            KIND === "cl" ? "I change the holder on the same business day I see the payment. The rest is up to you: accepting NIC Chile’s invitation within the deadline they give."
            : KIND === "g" ? "If we’re on the same registrar, I move it on the same business day I see the payment. If you take it to another registrar, the transfer can take several days, depending on each registrar."
