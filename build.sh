@@ -3,7 +3,7 @@
 #
 # TEMPLATE picks the look (a folder under templates/, default "classic"). config.js is
 # generated here from BUILD variables (Cloudflare dashboard → your Worker → Settings →
-# Variables & Secrets → Build), so your personal data stays out of this public repo.
+# Builds → Variables and secrets), so your personal data stays out of this public repo.
 # Then `npx wrangler deploy` uploads ./dist (see wrangler.jsonc).
 #
 # Locally, if CONTACT_EMAIL is unset and ./config.js exists, that file is used as is.

@@ -115,7 +115,8 @@ assets, and [`build.sh`](./build.sh) assembles `./dist` (= the chosen template's
    - **Deploy command:** `npx wrangler deploy && node scripts/for-sale-dns.mjs`
      (the second part is optional, see [For-sale DNS record](#for-sale-dns-record))
 3. Add the **build** variables (in the setup wizard, or later under the Worker →
-   Settings → Variables & Secrets → *Build*):
+   Settings → Builds → *Variables and secrets*; not the runtime "Variables and secrets",
+   which static-asset Workers can't use):
    | Variable | Value |
    | --- | --- |
    | `CONTACT_EMAIL` | the address for the `mailto` / offers |
@@ -154,7 +155,8 @@ already has a `_for-sale` record is left alone (so you can hand-edit it, e.g. to
 1. Cloudflare dashboard → **My Profile → API Tokens → Create Token → Custom token** with
    **Zone → DNS → Edit** (all zones, or just your parked ones) and
    **Account → Workers Scripts → Read**.
-2. Add it as a **build** secret named `FOR_SALE_DNS_TOKEN`. Without it the script skips.
+2. Add it under Worker → **Settings → Builds → Variables and secrets** as a **Secret** named
+   `FOR_SALE_DNS_TOKEN`. Without it the script skips.
 3. If the token sees more than one account, also set `CLOUDFLARE_ACCOUNT_ID`.
 
 To run it by hand (`--dry-run` only prints what it would add):
