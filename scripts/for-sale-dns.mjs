@@ -37,9 +37,6 @@ async function accountId() {
   return accounts[0].id;
 }
 
-// Cloudflare may return TXT content wrapped in quotes; compare without them.
-const unquote = (s) => s.replace(/^"(.*)"$/, "$1");
-
 async function main() {
   if (!TOKEN) {
     console.log("FOR_SALE_DNS_TOKEN is not set; skipping the _for-sale DNS records.");
@@ -64,8 +61,9 @@ async function main() {
     const name = `${RECORD_NAME}.${zone}`;
     const content = `v=FORSALE1;furi=https://${host}/`;
     try {
-      const existing = await cf(`/zones/${zoneId}/dns_records?type=TXT&name=${encodeURIComponent(name)}`);
-      if (existing.some((r) => unquote(r.content).startsWith("v=FORSALE1;"))) {
+      // Any record already at the name (TXT of any content, or a CNAME) is left alone.
+      const existing = await cf(`/zones/${zoneId}/dns_records?name=${encodeURIComponent(name)}`);
+      if (existing.length > 0) {
         console.log(`exists   ${name} (left alone)`);
         continue;
       }
