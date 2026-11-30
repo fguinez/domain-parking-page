@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>tudominio.cl está a la venta</title>
-<meta name="description" content="Vendo este dominio directamente, sin corredores. Haz una oferta." />
+<meta name="description" content="Vendo este dominio. Haz una oferta." />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#101315" media="(prefers-color-scheme: dark)" />
@@ -231,7 +231,7 @@
 
   .hp{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
 
-  /* ---------- Comprueba que es mío ---------- */
+  /* ---------- Comprueba el dominio ---------- */
   .proof{margin-top:3rem; padding-top:1.25rem; border-top:2px solid var(--ink)}
   .proof h2{font-size:1.375rem; margin-bottom:.75rem}
   .proof p{font-size:1.0625rem}
@@ -254,6 +254,8 @@
   footer p{margin:0 0 .5rem; max-width:44em}
   footer p:last-child{margin-bottom:0}
   footer a{overflow-wrap:anywhere}
+  footer .repo{display:inline-flex; align-items:center; gap:.45em}
+  footer .repo svg{width:1.1em; height:1.1em; flex:none}
 
   /* ---------- Pantallas bajas de escritorio: el botón de enviar entra sin desplazar ---------- */
   @media (min-width:60em) and (max-height:52em){
@@ -288,11 +290,11 @@
 
     <div class="intro">
       <h1><span class="dom js-dom" translate="no">tudominio.cl</span> <span class="pred" data-i18n="pred">está a la venta</span></h1>
-      <p class="lead" id="lead">Este dominio es mío. Lo vendo sin corredores ni subastas: tú me haces una oferta y yo te contesto.</p>
+      <p class="lead" id="lead">Puedes hacer una oferta para comprarlo.</p>
     </div>
 
     <section class="buy" aria-labelledby="buy-h">
-      <h2 id="buy-h" data-i18n="buy_h">La compra, paso a paso</h2>
+      <h2 id="buy-h" data-i18n="buy_h">Pasos para comprarlo</h2>
       <ol class="steps" role="list">
 
         <li class="step" id="step1" aria-current="step">
@@ -306,9 +308,8 @@
 
             <div class="field" id="g-email">
               <label for="f-email" data-i18n="l_email">Tu correo</label>
-              <span class="hint" id="h-email" data-i18n="h_email">Te respondo ahí. No lo uso para nada más.</span>
               <span class="field-error" id="e-email" hidden></span>
-              <input id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" aria-describedby="h-email" />
+              <input id="f-email" name="email" type="email" autocomplete="email" spellcheck="false" />
             </div>
 
             <div class="field" id="g-amount">
@@ -350,13 +351,13 @@
         </li>
 
         <li class="step" id="step2">
-          <h3 id="s2-h">Te contesto con un sí, un no o una contraoferta</h3>
-          <p id="s2-p">Leo cada oferta y te escribo yo.</p>
+          <h3 id="s2-h">En unos días te contestaré</h3>
+          <p id="s2-p">Dependiendo de la oferta, te puedo responder con un sí, un no o una contraoferta.</p>
         </li>
 
         <li class="step" id="step3">
-          <h3 data-i18n="s3_h">Pagas por transferencia o con Escrow.com</h3>
-          <p id="s3-p">Lo más simple es una transferencia bancaria. Si prefieres no pagar antes de tener el dominio, puedes hacer una compra protegida con <a class="out" href="https://www.escrow.com/domains/how-it-works" target="_blank" rel="noopener noreferrer">Escrow.com</a> (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.</p>
+          <h3 data-i18n="s3_h">Puedes pagar con transferencia o de forma segura con Escrow.com</h3>
+          <p id="s3-p">Lo más simple es una transferencia bancaria. Pero si prefieres no pagar antes de tener el dominio, podemos hacer una compra protegida con <a class="out" href="https://www.escrow.com/domains/how-it-works" target="_blank" rel="noopener noreferrer">Escrow.com</a>: le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.</p>
         </li>
 
         <li class="step" id="step4">
@@ -368,7 +369,7 @@
     </section>
 
     <aside class="proof" aria-labelledby="proof-h">
-      <h2 id="proof-h" data-i18n="proof_h">Comprueba que es mío</h2>
+      <h2 id="proof-h" data-i18n="proof_h">Comprueba el dominio</h2>
       <div id="proof-body"><p>El registro público del dominio muestra quién es su titular.</p></div>
     </aside>
 
@@ -383,7 +384,7 @@
 <footer>
   <div class="wrap">
     <p id="foot-help">Si algo de esta página no funciona, escríbeme a <a class="js-mailto-plain" href="#">correo</a>.</p>
-    <p><a href="https://github.com/fguinez/domain-parking-page" data-i18n="repo">Código de esta página en GitHub</a></p>
+    <p><a class="repo" href="https://github.com/fguinez/domain-parking-page"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span data-i18n="repo">Plantilla disponible en GitHub</span></a></p>
   </div>
 </footer>
 
@@ -470,7 +471,7 @@
   var DOMAIN = host;
 
   // ---------- Comprobación de propiedad (reutilizable) ----------
-  // ASCII, TLD, KIND y LINKS, más los textos proof y txt de I18N, arman "Comprueba que es mío" según el TLD:
+  // ASCII, TLD, KIND y LINKS, más los textos proof y txt de I18N, arman "Comprueba el dominio" según el TLD:
   // WHOIS de NIC Chile para .cl, ICANN Lookup para genéricos (no acepta el dominio en la URL) e IANA para otros
   // dominios de país. Ningún texto afirma que el titular figura "a mi nombre": vale con o sin ownerName.
 
@@ -605,18 +606,16 @@
       desc: function(){
         var who = OWNER ? OWNER + " vende " : "Vendo ";
         var when = REPLY_DAYS ? " y te " + (OWNER ? "responde" : "respondo") + " en " + daysText("es") + " como máximo" : "";
-        return who + DOMAIN + " directamente, sin corredores. Haz una oferta" + when + ".";
+        return who + DOMAIN + ". Haz una oferta" + when + ".";
       },
       lead: function(){
-        var deal = REPLY_DAYS ? "si me haces una oferta hoy, te contesto a más tardar el " + timeHTML("es") + "."
-                              : "tú me haces una oferta y yo te contesto.";
-        return OWNER ? "Soy " + esc(OWNER) + " y este dominio es mío. Lo vendo sin corredores ni subastas: " + deal
-                     : "Este dominio es mío y lo vendo sin corredores ni subastas: " + deal;
+        var reply = REPLY_DAYS ? " Si la haces hoy, te contesto a más tardar el " + timeHTML("es") + "." : "";
+        return (OWNER ? "Soy " + esc(OWNER) + " y vendo este dominio. " : "")
+          + "Puedes hacer una oferta para comprarlo." + reply;
       },
-      buy_h: "La compra, paso a paso",
+      buy_h: "Pasos para comprarlo",
       s1_h: "Haz tu oferta",
       l_email: "Tu correo",
-      h_email: "Te respondo ahí. No lo uso para nada más.",
       l_amount: "Tu oferta",
       h_amount: function(){ return MIN ? "En dólares estadounidenses. Mínimo " + money("es", MIN) + "." : "En dólares estadounidenses. No hay precio publicado."; },
       more: "Agregar tu nombre o un mensaje",
@@ -625,17 +624,17 @@
       h_msg: "Por ejemplo, para qué lo quieres o si necesitas el traspaso antes de una fecha.",
       submit: "Enviar oferta", sending: "Enviando…",
       alt: function(mail){ return "¿Prefieres el correo? Escríbeme a " + mail + "."; },
-      s2_h: function(){ return "Te contesto con un sí, un no o una contraoferta"; },
-      s2_p: function(){ return "Leo cada oferta y te escribo yo" + (REPLY_DAYS ? ", en " + daysText("es") + " como máximo." : "."); },
-      s3_h: "Pagas por transferencia o con Escrow.com",
-      s3_p: function(){ return (KIND === "cl" ? "Desde Chile, lo más simple" : "Lo más simple") + " es una transferencia bancaria. Si prefieres no pagar antes de tener el dominio, puedes hacer una compra protegida con " + ext(LINKS.escrow, "Escrow.com", "es") + " (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre."; },
+      s2_h: function(){ return REPLY_DAYS ? "Te contesto en " + daysText("es") + " como máximo" : "En unos días te contestaré"; },
+      s2_p: function(){ return "Dependiendo de la oferta, te puedo responder con un sí, un no o una contraoferta."; },
+      s3_h: "Puedes pagar con transferencia o de forma segura con Escrow.com",
+      s3_p: function(){ return (KIND === "cl" ? "Desde Chile, lo más simple" : "Lo más simple") + " es una transferencia bancaria. Pero si prefieres no pagar antes de tener el dominio, podemos hacer una compra protegida con " + ext(LINKS.escrow, "Escrow.com", "es") + ": le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre."; },
       s4_h: { cl: function(){ return "Cambiamos el titular en NIC Chile"; },
               g:  function(){ return "Te lo paso en el registrador"; },
               cc: function(){ return "Lo traspasamos según las reglas de " + tldHTML(); } },
       s4_p: { cl: function(){ return "<p>Con tu nombre o el de tu empresa, hago el cambio de titular desde mi cuenta en NIC Chile y te invito como contacto administrativo. Tú aceptas la invitación desde tu propia cuenta en NIC Chile, dentro del plazo que NIC Chile indica.</p><p>" + ext(LINKS.nicAccount, "Crear una cuenta en NIC Chile", "es") + "</p>"; },
               g:  function(){ return "<p>Si tienes cuenta en el mismo registrador donde está " + domHTML() + ", te lo paso de una cuenta a otra. Si usas otro registrador, te doy el código de autorización y pides el traslado desde allá.</p>"; },
               cc: function(){ return "<p>Cada país tiene su propio trámite para cambiar el titular de un dominio. Antes de que pagues, te explico paso a paso el de " + tldHTML() + ".</p>"; } },
-      proof_h: "Comprueba que es mío",
+      proof_h: "Comprueba el dominio",
       proof: { cl: function(){ return "<p>El WHOIS de NIC Chile es público: muestra el titular de " + domHTML() + ", su agente registrador y la fecha en que vence.</p><p>" + ext(LINKS.whoisCl, "Ver " + domHTML() + " en el WHOIS de NIC Chile", "es") + "</p>"; },
                g:  function(){ return "<p>En ICANN Lookup puedes buscar " + domHTML() + " y ver su registrador y sus fechas. Los datos del titular suelen aparecer ocultos por privacidad.</p><p>" + ext(LINKS.icann("es"), "Abrir ICANN Lookup", "es") + "</p>"; },
                cc: function(){ return "<p>La IANA indica qué entidad administra " + tldHTML() + " y dónde consultar su WHOIS.</p><p>" + ext(LINKS.iana, "Ver la ficha de " + tldHTML() + " en la IANA", "es") + "</p>"; } },
@@ -643,21 +642,18 @@
       faq_h: "Preguntas frecuentes",
       faq: function(){
         return [
-          ["¿Hay un precio mínimo?",
-           MIN ? "Sí, " + money("es", MIN) + ". Las ofertas menores no las reviso; todas las demás reciben respuesta."
-               : "No publico un precio. Si tu oferta queda lejos de lo que espero, te lo digo con una cifra concreta, para que ninguno de los dos quede adivinando."],
           ["¿En qué moneda se paga?",
-           "En dólares estadounidenses, para comparar todas las ofertas en la misma moneda." + (KIND === "cl" ? " Si pagas desde Chile, lo pasamos a pesos con el dólar observado del día del pago." : "")],
+           "Las ofertas se hacen en dólares, para comparar todas las ofertas en la misma moneda." + (KIND === "cl" ? " Si pagas desde Chile, podemos convertir el monto a pesos de acuerdo al valor de mercado." : "")],
           ["¿Cuánto demora el traspaso?",
-           KIND === "cl" ? "Hago el cambio de titular el mismo día hábil en que veo el pago. Lo que falta depende de ti: aceptar la invitación de NIC Chile dentro del plazo que ellos indican."
-           : KIND === "g" ? "Si estamos en el mismo registrador, te lo paso el mismo día hábil en que veo el pago. Si lo llevas a otro registrador, el traslado puede tardar varios días, según los plazos de cada uno."
+           KIND === "cl" ? "Una vez que vea el pago, hago el cambio de titular a más tardar el día hábil siguiente. Luego depende de ti aceptar la invitación de NIC Chile dentro del plazo que ellos indican."
+           : KIND === "g" ? "Si estamos en el mismo registrador, te lo paso a más tardar el día hábil siguiente a que vea el pago. Si lo llevas a otro registrador, el traslado puede tardar varios días, según los plazos de cada uno."
            : "Depende del registro de " + tldHTML() + ". Antes de que pagues te digo cuánto tarda."],
           ["¿Qué incluye la compra?",
            "Solo el dominio. No incluye sitio web, cuentas de correo ni derechos de marca."]
         ];
       },
       foot: function(mail){ return "Si algo de esta página no funciona, escríbeme a " + mail + "."; },
-      repo: "Código de esta página en GitHub",
+      repo: "Plantilla disponible en GitHub",
       err_title: "Revisa esto antes de enviar",
       errPrefix: "Error:",
       e_email_empty: "Escribe tu correo.",
@@ -667,7 +663,7 @@
       e_amount_low: function(){ return "La oferta mínima es " + money("es", MIN) + "."; },
       sent_h: "Oferta enviada",
       sent_p: function(email){ return REPLY_DAYS ? "Te respondo a " + email + " a más tardar el " + timeHTML("es") + "."
-                                                 : "La leo yo y te respondo a " + email + "."; },
+                                                 : "La leo yo y te respondo a " + email + " en unos días."; },
       sent_p2: function(mail){ return (REPLY_DAYS ? "Si para esa fecha no te ha llegado nada" : "Si no ves mi respuesta") +
                                       ", revisa la carpeta de spam o escríbeme a " + mail + "."; },
       fail_h: "No pude enviar tu oferta",
@@ -689,18 +685,16 @@
       desc: function(){
         var who = OWNER ? OWNER + " is selling " : "I’m selling ";
         var when = REPLY_DAYS ? (OWNER ? " and get a reply within " : " and I’ll reply within ") + daysText("en") : "";
-        return who + DOMAIN + " directly, with no broker. Make an offer" + when + ".";
+        return who + DOMAIN + ". Make an offer" + when + ".";
       },
       lead: function(){
-        var deal = REPLY_DAYS ? "make me an offer today and you’ll hear from me by " + timeHTML("en") + "."
-                              : "you make me an offer, and I reply myself.";
-        return OWNER ? "I’m " + esc(OWNER) + ", and this domain is mine. There’s no broker and no auction: " + deal
-                     : "This domain is mine, and I’m selling it with no broker and no auction: " + deal;
+        var reply = REPLY_DAYS ? " Make it today and you’ll hear from me by " + timeHTML("en") + "." : "";
+        return (OWNER ? "I’m " + esc(OWNER) + ", and I’m selling this domain. " : "")
+          + "You can make an offer to buy it." + reply;
       },
-      buy_h: "Buying it, step by step",
+      buy_h: "How to buy it",
       s1_h: "Make your offer",
       l_email: "Your email",
-      h_email: "I’ll reply there and won’t use it for anything else.",
       l_amount: "Your offer",
       h_amount: function(){ return MIN ? "In US dollars. Minimum " + money("en", MIN) + "." : "In US dollars. There’s no listed price."; },
       more: "Add your name or a message",
@@ -709,17 +703,17 @@
       h_msg: "For example, what it’s for, or whether you need the transfer by a certain date.",
       submit: "Send offer", sending: "Sending…",
       alt: function(mail){ return "Prefer email? Write to me at " + mail + "."; },
-      s2_h: function(){ return "I reply with a yes, a no, or a counteroffer"; },
-      s2_p: function(){ return "I read every offer and reply myself" + (REPLY_DAYS ? " within " + daysText("en") + "." : "."); },
-      s3_h: "You pay by bank transfer or through Escrow.com",
-      s3_p: function(){ return (KIND === "cl" ? "From Chile, a bank transfer is simplest." : "A bank transfer is simplest.") + " If you’d rather not pay before you have the domain, you can make a protected purchase through " + ext(LINKS.escrow, "Escrow.com", "en") + ": you pay Escrow.com, not me, and I’m paid only once the domain is in your name."; },
+      s2_h: function(){ return REPLY_DAYS ? "I’ll reply within " + daysText("en") : "I’ll get back to you in a few days"; },
+      s2_p: function(){ return "Depending on the offer, I can reply with a yes, a no, or a counteroffer."; },
+      s3_h: "You can pay by bank transfer or securely through Escrow.com",
+      s3_p: function(){ return (KIND === "cl" ? "From Chile, a bank transfer is simplest." : "A bank transfer is simplest.") + " But if you’d rather not pay before you have the domain, we can make a protected purchase through " + ext(LINKS.escrow, "Escrow.com", "en") + ": you pay Escrow.com, not me, and I’m paid only once the domain is in your name."; },
       s4_h: { cl: function(){ return "We change the holder at NIC Chile"; },
               g:  function(){ return "I hand it over at the registrar"; },
               cc: function(){ return "We transfer it under the " + tldHTML() + " rules"; } },
       s4_p: { cl: function(){ return "<p>With your name or your company’s, I change the holder from my NIC Chile account and invite you as the administrative contact. You accept the invitation from your own NIC Chile account, within the deadline NIC Chile gives.</p><p>" + ext(LINKS.nicAccount, "Create a NIC Chile account", "en") + "</p>"; },
               g:  function(){ return "<p>If you have an account with the registrar that holds " + domHTML() + ", I move it from my account to yours. If you use another registrar, I give you the authorization code and you request the transfer from there.</p>"; },
               cc: function(){ return "<p>Every country runs its own process for changing a domain’s holder. Before you pay, I’ll walk you through the " + tldHTML() + " one, step by step.</p>"; } },
-      proof_h: "Check that it’s mine",
+      proof_h: "Check the domain",
       proof: { cl: function(){ return "<p>NIC Chile’s WHOIS is public: it shows the holder of " + domHTML() + ", its registrar and its expiry date.</p><p>" + ext(LINKS.whoisCl, "See " + domHTML() + " on NIC Chile’s WHOIS", "en") + "</p>"; },
                g:  function(){ return "<p>On ICANN Lookup you can search for " + domHTML() + " and see its registrar and dates. Holder details are usually hidden for privacy.</p><p>" + ext(LINKS.icann("en"), "Open ICANN Lookup", "en") + "</p>"; },
                cc: function(){ return "<p>IANA lists who runs " + tldHTML() + " and where to look up its WHOIS.</p><p>" + ext(LINKS.iana, "See the " + tldHTML() + " entry at IANA", "en") + "</p>"; } },
@@ -727,21 +721,18 @@
       faq_h: "Common questions",
       faq: function(){
         return [
-          ["Is there a minimum price?",
-           MIN ? "Yes, " + money("en", MIN) + ". I don’t review offers below that; every other offer gets a reply."
-               : "I don’t publish one. If your offer is far from what I have in mind, I’ll tell you with an actual number, so neither of us is left guessing."],
           ["Which currency do I pay in?",
-           "US dollars, so every offer is compared in the same currency." + (KIND === "cl" ? " If you pay from Chile, we convert it to pesos at the <span lang=\"es\">dólar observado</span>, the Central Bank of Chile’s reference rate, on the day you pay." : "")],
+           "Offers are made in US dollars, so every offer is compared in the same currency." + (KIND === "cl" ? " If you pay from Chile, we can convert the amount to pesos at the market rate." : "")],
           ["How long does the transfer take?",
-           KIND === "cl" ? "I change the holder on the same business day I see the payment. The rest is up to you: accepting NIC Chile’s invitation within the deadline they give."
-           : KIND === "g" ? "If we’re on the same registrar, I move it on the same business day I see the payment. If you take it to another registrar, the transfer can take several days, depending on each registrar."
+           KIND === "cl" ? "Once I see the payment, I change the holder no later than the next business day. Then it’s up to you to accept NIC Chile’s invitation within the deadline they give."
+           : KIND === "g" ? "If we’re on the same registrar, I move it no later than the next business day after I see the payment. If you take it to another registrar, the transfer can take several days, depending on each registrar."
            : "It depends on the " + tldHTML() + " registry. I’ll tell you how long it takes before you pay."],
           ["What does the purchase include?",
            "Just the domain. No website, email accounts or trademark rights come with it."]
         ];
       },
       foot: function(mail){ return "If something on this page doesn’t work, email me at " + mail + "."; },
-      repo: "This page’s code on GitHub",
+      repo: "Template available on GitHub",
       err_title: "Fix this before sending",
       errPrefix: "Error:",
       e_email_empty: "Enter your email address.",
@@ -751,7 +742,7 @@
       e_amount_low: function(){ return "The minimum offer is " + money("en", MIN) + "."; },
       sent_h: "Offer sent",
       sent_p: function(email){ return REPLY_DAYS ? "I’ll reply to " + email + " by " + timeHTML("en") + "."
-                                                 : "I’ll read it myself and reply to " + email + "."; },
+                                                 : "I’ll read it myself and reply to " + email + " in a few days."; },
       sent_p2: function(mail){ return (REPLY_DAYS ? "If nothing has arrived by then" : "If you don’t see my reply") +
                                       ", check your spam folder or email me at " + mail + "."; },
       fail_h: "Your offer didn’t go through",
@@ -872,12 +863,19 @@
     return { errs: errs, email: email, amount: amount };
   }
 
+  // Not every field has a hint (email has none), so only point at ids that exist.
+  function setDescribedBy(f, withError){
+    var ids = ["h-" + f].concat(withError ? ["e-" + f] : []).filter(function(id){ return document.getElementById(id); });
+    if (ids.length) $("#f-" + f).setAttribute("aria-describedby", ids.join(" "));
+    else $("#f-" + f).removeAttribute("aria-describedby");
+  }
+
   function clearErrors(){
     ["email", "amount"].forEach(function(f){
       $("#g-" + f).classList.remove("has-error");
       $("#e-" + f).hidden = true;
       $("#f-" + f).removeAttribute("aria-invalid");
-      $("#f-" + f).setAttribute("aria-describedby", "h-" + f);
+      setDescribedBy(f, false);
     });
     $("#errSummary").hidden = true;
   }
@@ -892,7 +890,7 @@
       el.hidden = false;
       $("#g-" + e[0]).classList.add("has-error");
       $("#f-" + e[0]).setAttribute("aria-invalid", "true");
-      $("#f-" + e[0]).setAttribute("aria-describedby", "h-" + e[0] + " e-" + e[0]);
+      setDescribedBy(e[0], true);
       return '<li><a href="#f-' + e[0] + '">' + esc(msg) + "</a></li>";
     }).join("");
     $("#errSummary").hidden = false;

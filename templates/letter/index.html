@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>tudominio.cl está en venta</title>
-<meta name="description" content="Su dueño vende tudominio.cl directamente, sin subastas ni corredores. Haz una oferta." />
+<meta name="description" content="Su dueño vende tudominio.cl directamente. Haz una oferta." />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#FAFBFD" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0D1424" media="(prefers-color-scheme: dark)" />
@@ -170,6 +170,7 @@
   footer a{display:inline-flex; align-items:center; min-height:44px; color:inherit; text-decoration-color:color-mix(in srgb, currentColor 40%, transparent)}
   footer a:hover{color:var(--ink); text-decoration-color:currentColor}
   footer svg{width:.75em; height:.75em; margin-left:.3em; vertical-align:-.02em}
+  footer svg.gh{width:1.1em; height:1.1em; margin:0 .45em 0 0}
 
   .vh{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
 
@@ -196,8 +197,8 @@
     <h1 class="subject"><span data-i18n="verb">Vendo</span> <span class="domain js-domain" translate="no">tudominio.cl</span></h1>
 
     <p data-i18n="greet">Hola:</p>
-    <p class="js-intro">Este dominio es mío. No lo estoy usando y prefiero que lo aproveche alguien que sí, así que lo vendo yo, sin subastas ni corredores.</p>
-    <p data-i18n="ask">No tengo un precio fijo. Si te interesa, dime cuánto ofreces y lo conversamos:</p>
+    <p class="js-intro">No estoy usando este dominio y prefiero que lo aproveche alguien que sí, así que lo vendo.</p>
+    <p data-i18n="ask">No tengo un precio fijo. Si te interesa, dime cuánto ofreces y, dependiendo de la oferta, te respondo con un sí, un no o una contraoferta:</p>
 
     <form id="offerForm" novalidate>
       <p class="fill">
@@ -223,7 +224,7 @@
     <p class="status" id="formStatus" role="status" aria-live="polite"></p>
     <p class="sent" id="sent" tabindex="-1" hidden></p>
 
-    <p class="next js-next">Si llegamos a un acuerdo, el traspaso se hace a través del registrador. Si quieres una compra protegida, podemos hacerla con <a href="https://www.escrow.com/domains/how-it-works" target="_blank" rel="noopener noreferrer">Escrow.com</a> (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.</p>
+    <p class="next js-next">Si llegamos a un acuerdo, el traspaso se hace a través del registrador. Lo más simple es pagar con una transferencia bancaria. Pero si prefieres no pagar antes de tener el dominio, podemos hacer una compra protegida con <a href="https://www.escrow.com/domains/how-it-works" target="_blank" rel="noopener noreferrer">Escrow.com</a>: le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.</p>
 
     <p class="closing js-closing">Saludos.</p>
     <p class="sign"><img class="sig" alt="" hidden /><span class="owner js-owner"></span></p>
@@ -234,7 +235,7 @@
 </main>
 
 <footer class="sheet">
-  <p><a href="https://github.com/fguinez/domain-parking-page" target="_blank" rel="noopener noreferrer"><span data-i18n="source">El código de esta página es abierto</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></p>
+  <p><a href="https://github.com/fguinez/domain-parking-page" target="_blank" rel="noopener noreferrer"><svg class="gh" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span data-i18n="source">Plantilla disponible en GitHub</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></p>
 </footer>
 
 <script>
@@ -342,17 +343,17 @@
     es: {
       locale:"es-CL",
       title:"{domain} está en venta",
-      desc_named:"{name} vende {domain} directamente, sin subastas ni corredores. Haz una oferta{within}.",
-      desc_anon:"Su dueño vende {domain} directamente, sin subastas ni corredores. Haz una oferta{within}.",
+      desc_named:"{name} vende {domain} directamente. Haz una oferta{within}.",
+      desc_anon:"Su dueño vende {domain} directamente. Haz una oferta{within}.",
       within:" y te responde dentro de {days}",
       numbers:["un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"], day:" día hábil", days:" días hábiles",
       lang_btn:"In English", lang_btn_lang:"en",
       to_dark:"Modo oscuro", to_light:"Modo claro",
       verb:"Vendo",
       greet:"Hola:",
-      intro_named:"Soy {name} y este dominio es mío. No lo estoy usando y prefiero que lo aproveche alguien que sí, así que lo vendo yo, sin subastas ni corredores.",
-      intro_anon:"Este dominio es mío. No lo estoy usando y prefiero que lo aproveche alguien que sí, así que lo vendo yo, sin subastas ni corredores.",
-      ask:"No tengo un precio fijo. Si te interesa, dime cuánto ofreces y lo conversamos:",
+      intro_named:"Soy {name}. No estoy usando este dominio y prefiero que lo aproveche alguien que sí, así que lo vendo.",
+      intro_anon:"No estoy usando este dominio y prefiero que lo aproveche alguien que sí, así que lo vendo.",
+      ask:"No tengo un precio fijo. Si te interesa, dime cuánto ofreces y, dependiendo de la oferta, te respondo con un sí, un no o una contraoferta:",
       l_name:"Me llamo", l_email:"mi correo es", l_amount:"y ofrezco US$", l_for:"por",
       ph_name:"tu nombre", ph_email:"tu@correo.cl", ph_amount:"monto",
       more:"Agregar un mensaje", more_opt:"(opcional)",
@@ -364,23 +365,23 @@
       err_amount_bad:"Basta con el número, por ejemplo 1500.",
       ok_named_by:"Listo, {visitor}. Me llegó tu oferta de US$" + NB + "{amount} por {domain} y te escribo a {email} a más tardar el {reply}.",
       ok_anon_by:"Listo. Me llegó tu oferta de US$" + NB + "{amount} por {domain} y te escribo a {email} a más tardar el {reply}.",
-      ok_named:"Listo, {visitor}. Me llegó tu oferta de US$" + NB + "{amount} por {domain} y te escribo a {email}.",
-      ok_anon:"Listo. Me llegó tu oferta de US$" + NB + "{amount} por {domain} y te escribo a {email}.",
+      ok_named:"Listo, {visitor}. Me llegó tu oferta de US$" + NB + "{amount} por {domain} y en unos días te escribo a {email}.",
+      ok_anon:"Listo. Me llegó tu oferta de US$" + NB + "{amount} por {domain} y en unos días te escribo a {email}.",
       fail:"Tu oferta no alcanzó a llegarme por aquí. Mándamela por correo, ya te la dejé escrita: ",
       reply_line:"Si me escribes hoy, te contesto a más tardar el {reply}. ",
-      deal_cl:"Si llegamos a un acuerdo, el traspaso se hace directo en NIC" + NB + "Chile. Si quieres una compra protegida, podemos hacerla con [[escrow|Escrow.com]] (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.",
-      deal_other:"Si llegamos a un acuerdo, el traspaso se hace a través del registrador. Si quieres una compra protegida, podemos hacerla con [[escrow|Escrow.com]] (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.",
+      deal_cl:"Si llegamos a un acuerdo, el traspaso se hace directo en NIC" + NB + "Chile. Desde Chile, lo más simple es pagar con una transferencia bancaria. Pero si prefieres no pagar antes de tener el dominio, podemos hacer una compra protegida con [[escrow|Escrow.com]]: le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.",
+      deal_other:"Si llegamos a un acuerdo, el traspaso se hace a través del registrador. Lo más simple es pagar con una transferencia bancaria. Pero si prefieres no pagar antes de tener el dominio, podemos hacer una compra protegida con [[escrow|Escrow.com]]: le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.",
       closing:"Saludos,", closing_alone:"Saludos.",
       sig_alt:"Firma de {name}", sig_alt_anon:"Firma",
       ps:"P." + NB + "D.: Si prefieres escribirme directo, mi correo es",
-      proof_cl_named:"P." + NB + "P." + NB + "D.: Si quieres comprobar que es mío, {domain} aparece a mi nombre en el [[whois|WHOIS público de NIC" + NB + "Chile]]. ",
+      proof_cl_named:"P." + NB + "P." + NB + "D.: Si quieres comprobar el dominio, {domain} aparece a mi nombre en el [[whois|WHOIS público de NIC" + NB + "Chile]]. ",
       proof_cl_anon:"P." + NB + "P." + NB + "D.: El titular de {domain} aparece en el [[whois|WHOIS público de NIC" + NB + "Chile]]. ",
-      proof_g:"P." + NB + "P." + NB + "D.: Si quieres comprobar que es mío, busca {domain} en [[icann|ICANN Lookup]]: ahí aparecen su registrador y sus fechas, aunque los datos del titular suelen estar ocultos por privacidad. ",
-      proof_cc:"P." + NB + "P." + NB + "D.: Si quieres comprobar que es mío, la [[iana|ficha de {tld} en la IANA]] dice quién administra esos dominios y dónde consultar su WHOIS. ",
+      proof_g:"P." + NB + "P." + NB + "D.: Si quieres comprobar el dominio, busca {domain} en [[icann|ICANN Lookup]]: ahí aparecen su registrador y sus fechas, aunque los datos del titular suelen estar ocultos por privacidad. ",
+      proof_cc:"P." + NB + "P." + NB + "D.: Si quieres comprobar el dominio, la [[iana|ficha de {tld} en la IANA]] dice quién administra esos dominios y dónde consultar su WHOIS. ",
       proof_txt:"Y si prefieres una prueba directa, escribe una palabra en tu mensaje y la publico en la [[txt|configuración pública de {domain}]], donde cualquiera puede verla y solo su dueño puede escribir.",
       proof_txt_mine:"Y si quieres una prueba directa de que es mío, escribe una palabra en tu mensaje y la publico en la [[txt|configuración pública de {domain}]], donde cualquiera puede verla y solo su dueño puede escribir.",
       icann:"https://lookup.icann.org/es",
-      source:"El código de esta página es abierto",
+      source:"Plantilla disponible en GitHub",
       mail_subject:"Oferta por {domain}", ask_subject:"Sobre {domain}",
       mail_hello:"Hola:", mail_named:"Me llamo {visitor} y ofrezco US$ {amount} por {domain}.",
       mail_anon:"Ofrezco US$ {amount} por {domain}.", mail_bye:"Saludos."
@@ -388,17 +389,17 @@
     en: {
       locale:"en-US",
       title:"{domain} is for sale",
-      desc_named:"{name} is selling {domain} directly, with no auction and no broker. Make an offer{within}.",
-      desc_anon:"The owner is selling {domain} directly, with no auction and no broker. Make an offer{within}.",
+      desc_named:"{name} is selling {domain} directly. Make an offer{within}.",
+      desc_anon:"The owner is selling {domain} directly. Make an offer{within}.",
       within:" and get a reply within {days}",
       numbers:["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], day:" business day", days:" business days",
       lang_btn:"En español", lang_btn_lang:"es",
       to_dark:"Dark mode", to_light:"Light mode",
       verb:"I’m selling",
       greet:"Hello,",
-      intro_named:"I’m {name}, and this domain is mine. I’m not using it and I’d rather it went to someone who will, so I’m selling it myself, with no auction and no broker.",
-      intro_anon:"This domain is mine. I’m not using it and I’d rather it went to someone who will, so I’m selling it myself, with no auction and no broker.",
-      ask:"I don’t have a fixed price. If you’re interested, tell me what you’d offer and we’ll talk it over:",
+      intro_named:"I’m {name}. I’m not using this domain and I’d rather it went to someone who will, so I’m selling it.",
+      intro_anon:"I’m not using this domain and I’d rather it went to someone who will, so I’m selling it.",
+      ask:"I don’t have a fixed price. If you’re interested, tell me what you’d offer and, depending on the offer, I’ll reply with a yes, a no, or a counteroffer:",
       l_name:"My name is", l_email:"my email is", l_amount:"and I’m offering US$", l_for:"for",
       ph_name:"your name", ph_email:"you@email.com", ph_amount:"amount",
       more:"Add a message", more_opt:"(optional)",
@@ -410,23 +411,23 @@
       err_amount_bad:"Just the number is enough, for example 1500.",
       ok_named_by:"Thanks, {visitor}. Your offer of US$" + NB + "{amount} for {domain} reached me, and I’ll write to {email} by {reply}.",
       ok_anon_by:"Thanks. Your offer of US$" + NB + "{amount} for {domain} reached me, and I’ll write to {email} by {reply}.",
-      ok_named:"Thanks, {visitor}. Your offer of US$" + NB + "{amount} for {domain} reached me, and I’ll write to {email}.",
-      ok_anon:"Thanks. Your offer of US$" + NB + "{amount} for {domain} reached me, and I’ll write to {email}.",
+      ok_named:"Thanks, {visitor}. Your offer of US$" + NB + "{amount} for {domain} reached me, and I’ll write to {email} in a few days.",
+      ok_anon:"Thanks. Your offer of US$" + NB + "{amount} for {domain} reached me, and I’ll write to {email} in a few days.",
       fail:"Your offer didn’t get through this way. Send it by email instead; I’ve drafted it for you: ",
       reply_line:"If you write today, I’ll reply by {reply}. ",
-      deal_cl:"If we agree, the transfer is done directly at NIC" + NB + "Chile, the .cl registry. If you want a protected purchase, we can do it through [[escrow|Escrow.com]]: you pay Escrow.com, not me, and I’m paid only once the domain is in your name.",
-      deal_other:"If we agree, the transfer goes through the registrar. If you want a protected purchase, we can do it through [[escrow|Escrow.com]]: you pay Escrow.com, not me, and I’m paid only once the domain is in your name.",
+      deal_cl:"If we agree, the transfer is done directly at NIC" + NB + "Chile, the .cl registry. From Chile, a bank transfer is the simplest way to pay. But if you’d rather not pay before you have the domain, we can make a protected purchase through [[escrow|Escrow.com]]: you pay Escrow.com, not me, and I’m paid only once the domain is in your name.",
+      deal_other:"If we agree, the transfer goes through the registrar. A bank transfer is the simplest way to pay. But if you’d rather not pay before you have the domain, we can make a protected purchase through [[escrow|Escrow.com]]: you pay Escrow.com, not me, and I’m paid only once the domain is in your name.",
       closing:"All the best,", closing_alone:"All the best.",
       sig_alt:"{name}’s signature", sig_alt_anon:"Signature",
       ps:"P.S. If you’d rather write to me directly, my email is",
-      proof_cl_named:"P.P.S. If you want to check it’s mine, {domain} is registered in my name in [[whois|NIC" + NB + "Chile’s public WHOIS]]. ",
+      proof_cl_named:"P.P.S. If you want to check the domain, {domain} is registered in my name in [[whois|NIC" + NB + "Chile’s public WHOIS]]. ",
       proof_cl_anon:"P.P.S. The holder of {domain} is listed in [[whois|NIC" + NB + "Chile’s public WHOIS]]. ",
-      proof_g:"P.P.S. If you want to check it’s mine, search for {domain} on [[icann|ICANN Lookup]]: it shows the registrar and dates, though holder details are usually hidden for privacy. ",
-      proof_cc:"P.P.S. If you want to check it’s mine, [[iana|IANA’s page for {tld}]] says who runs those domains and where to look up their WHOIS. ",
+      proof_g:"P.P.S. If you want to check the domain, search for {domain} on [[icann|ICANN Lookup]]: it shows the registrar and dates, though holder details are usually hidden for privacy. ",
+      proof_cc:"P.P.S. If you want to check the domain, [[iana|IANA’s page for {tld}]] says who runs those domains and where to look up their WHOIS. ",
       proof_txt:"For direct proof, write any word in your message and I’ll publish it in the [[txt|public settings of {domain}]], where anyone can see it and only the owner can write.",
       proof_txt_mine:"For direct proof that it’s mine, write any word in your message and I’ll publish it in the [[txt|public settings of {domain}]], where anyone can see it and only the owner can write.",
       icann:"https://lookup.icann.org/en",
-      source:"This page is open source",
+      source:"Template available on GitHub",
       mail_subject:"Offer for {domain}", ask_subject:"About {domain}",
       mail_hello:"Hello,", mail_named:"My name is {visitor} and I’m offering US$ {amount} for {domain}.",
       mail_anon:"I’m offering US$ {amount} for {domain}.", mail_bye:"Best."

@@ -197,7 +197,6 @@
   textarea{resize:vertical; min-height:82px}
   .hp{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
   form .btn-primary{width:100%; justify-content:center; margin-top:.3rem}
-  .form-note{margin:.85rem 0 0; font-size:.76rem; color:var(--faint); text-align:center; font-family:var(--mono); letter-spacing:.02em}
   .form-msg{margin:.85rem 0 0; font-size:.9rem; border-radius:8px; padding:.7rem .82rem; display:none}
   .form-msg.ok{display:block; background:color-mix(in srgb,var(--ink) 6%, transparent); color:var(--ink); border:1px solid var(--hair-strong)}
   .form-msg.err{display:block; background:color-mix(in srgb,var(--seal) 10%, transparent); color:var(--seal); border:1px solid var(--seal)}
@@ -261,7 +260,7 @@
       <div><dt data-i18n="m_offers">Ofertas</dt><dd data-i18n="offers_v">Invitadas</dd></div>
     </dl>
 
-    <p class="lede js-lede">Activo digital disponible para traspaso inmediato, directo del titular. Se invitan ofertas.</p>
+    <p class="lede js-lede">Puedes hacer una oferta para comprarlo.</p>
 
     <div class="cta">
       <a class="btn btn-primary" href="#oferta" data-i18n="cta_offer">Hacer una oferta</a>
@@ -291,7 +290,7 @@
       </div>
       <div class="term">
         <span class="kick" data-i18n="t5_k">Pago</span>
-        <p class="js-escrow">Compra protegida con <a href="https://www.escrow.com/domains/how-it-works" target="_blank" rel="noopener noreferrer">Escrow.com</a> (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.</p>
+        <p class="js-escrow">Lo más simple es una transferencia bancaria. Pero si prefieres no pagar antes de tener el dominio, podemos hacer una compra protegida con <a href="https://www.escrow.com/domains/how-it-works" target="_blank" rel="noopener noreferrer">Escrow.com</a>: le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.</p>
       </div>
     </div>
   </section>
@@ -331,7 +330,6 @@
       <input type="hidden" name="subject" value="" />
       <button type="submit" class="btn btn-primary" data-i18n="f_submit">Enviar oferta</button>
       <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
-      <p class="form-note" data-i18n="f_note">Sin spam · tu email solo se usa para responder esta oferta</p>
     </form>
   </section>
 </main>
@@ -342,9 +340,9 @@
     <span class="fnote">
       <span data-i18n="footer">Página de venta independiente · venta privada</span>
       <span class="sep">·</span>
-      <a class="frepo" href="https://github.com/fguinez/domain-parking-page" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+      <a class="frepo" href="https://github.com/fguinez/domain-parking-page" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-        <span data-i18n="repo">código de la página</span>
+        <span data-i18n="repo">Plantilla disponible en GitHub</span>
       </a>
     </span>
   </div>
@@ -530,8 +528,8 @@
   var DYN = {
     es: {
       lede: function(){
-        return (OWNER ? "Soy " + esc(OWNER) + " y este dominio es mío. " : "") +
-               "Activo digital disponible para traspaso inmediato, directo del titular. Se invitan ofertas." +
+        return (OWNER ? "Soy " + esc(OWNER) + " y vendo este dominio. " : "") +
+               "Puedes hacer una oferta para comprarlo." +
                (REPLY_BY ? " Si me escribes hoy, te contesto a más tardar " + timeHTML("es") + "." : "");
       },
       t3: function(){
@@ -539,7 +537,7 @@
                         : "Trato directo con el titular, <b>en español o inglés</b>.";
       },
       trust: function(){ return (REPLY_BY ? "Respuesta a más tardar " + replyDate("es") + " · " : "") + "Venta privada y directa"; },
-      ok: function(){ return "Oferta recibida. Te contesto a tu correo" + (REPLY_BY ? " a más tardar " + replyDate("es") : "") + "."; },
+      ok: function(){ return "Oferta recibida. Dependiendo de la oferta, te respondo a tu correo con un sí, un no o una contraoferta" + (REPLY_BY ? " a más tardar " + replyDate("es") : " en unos días") + "."; },
       proof: function(){
         var first = KIND === "cl"
           ? "El " + ext(LINKS.whoisCl, "WHOIS de NIC Chile") + (OWNER ? " muestra que " + domHTML() + " está a mi nombre." : " muestra quién es el titular de " + domHTML() + ".")
@@ -550,14 +548,14 @@
                ext(LINKS.txt, "configuración DNS pública de " + domHTML()) + ", algo que solo puede hacer el dueño.</p>";
       },
       escrow: function(){
-        return "Compra protegida con " + ext(LINKS.escrow, "Escrow.com") +
-               " (sitio en inglés): le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.";
+        return (KIND === "cl" ? "Desde Chile, lo más simple" : "Lo más simple") + " es una transferencia bancaria. " +
+               "Pero si prefieres no pagar antes de tener el dominio, podemos hacer una compra protegida con " + ext(LINKS.escrow, "Escrow.com") + ": le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.";
       }
     },
     en: {
       lede: function(){
-        return (OWNER ? "I’m " + esc(OWNER) + " and this domain is mine. " : "") +
-               "Digital asset available for immediate transfer, direct from the owner. Offers invited." +
+        return (OWNER ? "I’m " + esc(OWNER) + ", and I’m selling this domain. " : "") +
+               "You can make an offer to buy it." +
                (REPLY_BY ? " Write today and I’ll reply by " + timeHTML("en") + "." : "");
       },
       t3: function(){
@@ -565,7 +563,7 @@
                         : "Deal directly with the owner, <b>in English or Spanish</b>.";
       },
       trust: function(){ return (REPLY_BY ? "Reply by " + replyDate("en") + " · " : "") + "Private, direct sale"; },
-      ok: function(){ return "Offer received. I’ll reply to your email" + (REPLY_BY ? " by " + replyDate("en") : "") + "."; },
+      ok: function(){ return "Offer received. Depending on the offer, I’ll email you a yes, a no, or a counteroffer" + (REPLY_BY ? " by " + replyDate("en") : " in a few days") + "."; },
       proof: function(){
         var first = KIND === "cl"
           ? ext(LINKS.whoisCl, "NIC Chile’s WHOIS") + (OWNER ? " shows " + domHTML() + " registered in my name." : " shows who holds " + domHTML() + ".")
@@ -576,8 +574,8 @@
                ext(LINKS.txt, "the public DNS of " + domHTML()) + ", something only the owner can do.</p>";
       },
       escrow: function(){
-        return "Protected purchase through " + ext(LINKS.escrow, "Escrow.com") +
-               ": you pay Escrow.com, not me, and I’m paid only once the domain is in your name.";
+        return (KIND === "cl" ? "From Chile, a bank transfer is simplest. " : "A bank transfer is simplest. ") +
+               "But if you’d rather not pay before you have the domain, we can make a protected purchase through " + ext(LINKS.escrow, "Escrow.com") + ": you pay Escrow.com, not me, and I’m paid only once the domain is in your name.";
       }
     }
   };
@@ -595,10 +593,9 @@
       l_name:"Nombre", l_email:"Tu email", l_amount:"Oferta (USD)", l_msg:"Mensaje (opcional)",
       ph_name:"Tu nombre o empresa", ph_email:"tucorreo@ejemplo.com", ph_amount:"Ej: 500", ph_msg:"Para qué proyecto lo quieres, plazos, etc.",
       f_submit:"Enviar oferta", f_sending:"Enviando…",
-      f_note:"Sin spam · tu email solo se usa para responder esta oferta",
       f_err:"No se pudo enviar. Escribe directo a ",
       footer:"Página de venta independiente · venta privada",
-      repo:"código de la página",
+      repo:"Plantilla disponible en GitHub",
       mail_subject:"Oferta por "+DOMAIN,
       mail_body:(OWNER ? "Hola " + OWNER + "," : "Hola,") + "\n\nMe interesa el dominio "+DOMAIN+".\nMi oferta (USD): \nPara qué lo quiero: \n\nGracias."
     },
@@ -614,10 +611,9 @@
       l_name:"Name", l_email:"Your email", l_amount:"Offer (USD)", l_msg:"Message (optional)",
       ph_name:"Your name or company", ph_email:"you@example.com", ph_amount:"e.g. 500", ph_msg:"What project it's for, timeline, etc.",
       f_submit:"Send offer", f_sending:"Sending…",
-      f_note:"No spam · your email is only used to reply to this offer",
       f_err:"Couldn't send. Email directly at ",
       footer:"Independent sale page · private sale",
-      repo:"page source",
+      repo:"Template available on GitHub",
       mail_subject:"Offer for "+DOMAIN,
       mail_body:(OWNER ? "Hi " + OWNER + "," : "Hi,") + "\n\nI'm interested in the domain "+DOMAIN+".\nMy offer (USD): \nWhat I'd use it for: \n\nThanks."
     }
