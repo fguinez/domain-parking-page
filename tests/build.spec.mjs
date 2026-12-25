@@ -4,9 +4,9 @@ import { expect, test } from "@playwright/test";
 import { ROOT, TEMPLATES, build, parseConfig } from "./site.mjs";
 
 const PLACEHOLDER = "tu-correo@ejemplo.com";
-/** The template as build.sh must publish it: the email replaced inside <noscript> and nowhere else. */
+/** The template as build.sh must publish it: the contact email in place of the placeholder and nothing else changed. */
 const published = (name, email) =>
-  readFileSync(join(ROOT, "templates", name, "index.html"), "utf8").replace(/<noscript>[^]*?<\/noscript>/g, (block) => block.replaceAll(PLACEHOLDER, email));
+  readFileSync(join(ROOT, "templates", name, "index.html"), "utf8").replaceAll(PLACEHOLDER, email);
 
 for (const name of TEMPLATES) {
   test(`TEMPLATE=${name} publishes that template`, () => {
@@ -15,6 +15,7 @@ for (const name of TEMPLATES) {
     expect(site.status).toBe(0);
     expect(site.html).toBe(published(name, "a@example.com"));
     expect(site.html).toContain('<a href="mailto:a@example.com">');
+    expect(site.html).toContain('contactEmail: "a@example.com",');
   });
 }
 
@@ -77,14 +78,19 @@ test("ignores a number that is not whole, with a warning", () => {
 });
 
 test("escapes the contact email in the page", () => {
-  const site = build({ CONTACT_EMAIL: 'a&b|c\\d"<x>@example.com' });
+  const email = 'a&b|c\\d"</script>@example.com';
+  const site = build({ CONTACT_EMAIL: email });
 
-  expect(site.html).toContain('<a href="mailto:a&amp;b|c\\d&quot;&lt;x&gt;@example.com">');
+  expect(site.html).toContain('<a href="mailto:a&amp;b|c\\d&quot;&lt;/script&gt;@example.com">');
+  const literal = site.html.match(/contactEmail: (".*"),\n/)[1];
+  expect(literal).not.toContain("<");
+  expect(JSON.parse(literal)).toBe(email);
 });
 
 for (const [style, localConfig] of [
   ["on one line", 'window.LANDING_CONFIG = { contactEmail: "local@example.com" };'],
   ["with single quotes", "window.LANDING_CONFIG = {\n  ownerName: 'Ana', contactEmail: 'local@example.com',\n};"],
+  ["with old addresses in comments", '/* contactEmail: "a@old.example" */\n/*\n contactEmail: "b@old.example"\n*/\nwindow.LANDING_CONFIG = {\n  contactEmail: "local@example.com", // was contactEmail: "c@old.example"\n};'],
   ["with a quoted key", 'window.LANDING_CONFIG = {\n  // contactEmail: "old@example.com",\n  "contactEmail" : "local@example.com"\n};'],
 ]) {
   test(`reads the contact email from a config.js ${style}`, () => {
@@ -95,14 +101,19 @@ for (const [style, localConfig] of [
   });
 }
 
-test("warns when the page is left without a contact email", () => {
-  for (const options of [{}, { localConfig: "window.LANDING_CONFIG = {};" }]) {
-    const site = build({}, options);
+for (const template of TEMPLATES) {
+  test(`warns and shows no address when ${template} is left without a contact email`, () => {
+    for (const [CONTACT_EMAIL, localConfig] of [["", undefined], ["", "window.LANDING_CONFIG = {};"], ["not an email", undefined], [PLACEHOLDER.toUpperCase(), undefined]]) {
+      const site = build({ TEMPLATE: template, CONTACT_EMAIL }, { localConfig });
 
-    expect(site.status).toBe(0);
-    expect(site.stderr).toContain("Warning: no contact email");
-  }
-});
+      expect(site.status).toBe(0);
+      expect(site.stderr).toContain("Warning: no contact email");
+      expect(site.html).not.toContain(`mailto:${PLACEHOLDER}`);
+      expect(site.html).toContain("activa JavaScript y recarga la página.</p>");
+      expect(site.html).toContain("turn on JavaScript and reload the page.</p>");
+    }
+  });
+}
 
 test("rejects an unknown template and lists the available ones", () => {
   const site = build({ TEMPLATE: "nope", CONTACT_EMAIL: "a@example.com" });

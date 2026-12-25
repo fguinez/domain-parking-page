@@ -240,9 +240,10 @@
     .strip:hover{transform:rotate(var(--r,0deg))}
   }
 </style>
-<noscript>
-<style>#offerForm, .strip-hint, .strips, .langs, .theme{display:none !important}</style>
-</noscript>
+<style>
+  .js .nojs, html:not(.js) #offerForm, html:not(.js) .strip-hint, html:not(.js) .strips, html:not(.js) .langs, html:not(.js) .theme, .no-email .strip-hint, .no-email .strips{display:none !important}
+</style>
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
@@ -269,23 +270,21 @@
       </div>
       <p class="lede js-lede">Puedes hacer una oferta para comprar tudominio.cl. Dependiendo de la oferta, te respondo con un sí, un no o una contraoferta en unos días.</p>
 
-      <noscript>
-        <div>
-          <p class="lede">Sin JavaScript, esta página no puede mostrar el nombre del dominio ni enviar el formulario. Para hacer una oferta, escríbeme a <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> e indica qué dominio te interesa.</p>
-          <p class="lede" lang="en">Without JavaScript, this page can’t show the domain’s name or send the form. To make an offer, email me at <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> and say which domain you want.</p>
-        </div>
-      </noscript>
+      <div class="nojs">
+        <p class="lede">Sin JavaScript, esta página no puede mostrar el nombre del dominio ni enviar el formulario. Para hacer una oferta, escríbeme a <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> e indica qué dominio te interesa.</p>
+        <p class="lede" lang="en">Without JavaScript, this page can’t show the domain’s name or send the form. To make an offer, email me at <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> and say which domain you want.</p>
+      </div>
       <form id="offerForm" method="post" novalidate>
         <div class="js-fields">
           <div class="fields">
             <div class="f f-email">
               <label for="f-email" data-t="l_email">Tu correo</label>
-              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="e-email" data-t-ph="ph_email" placeholder="nombre@correo.cl" />
+              <input id="f-email" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" spellcheck="false" required aria-describedby="e-email" data-t-ph="ph_email" placeholder="nombre@correo.cl" />
               <p class="err" id="e-email"></p>
             </div>
             <div class="f f-amount">
               <label for="f-amount" data-t="l_amount">Tu oferta en dólares</label>
-              <div class="money"><span aria-hidden="true">US$</span><input id="f-amount" name="offer_usd" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="e-amount" /></div>
+              <div class="money"><span aria-hidden="true">US$</span><input id="f-amount" name="offer_usd" type="text" maxlength="30" inputmode="numeric" autocomplete="off" required aria-describedby="e-amount" /></div>
               <p class="err" id="e-amount"></p>
             </div>
             <button type="submit" class="send" data-t="send">Enviar oferta</button>
@@ -295,7 +294,7 @@
             <div class="more-fields">
               <div class="f">
                 <label for="f-name" data-t="l_name">Tu nombre o el de tu empresa</label>
-                <input id="f-name" name="name" type="text" autocomplete="name" />
+                <input id="f-name" name="name" type="text" maxlength="100" autocomplete="name" />
               </div>
               <div class="f">
                 <label for="f-msg" data-t="l_msg">Mensaje</label>
@@ -318,7 +317,7 @@
       <p class="escrow js-escrow"></p>
       <p class="fine js-fine">Uso tu correo solo para responderte.</p>
       <p class="fine js-proof"></p>
-      <p class="strip-hint"><span data-t="strips_a">Arranca un papelito y te llevas mi correo, o escríbeme directo a </span><a class="js-mailto" href="#" translate="no"><span class="js-email">tu-correo@ejemplo.com</span></a><span data-t="strips_b">.</span></p>
+      <p class="strip-hint"><span data-t="strips_a">Arranca un papelito y te llevas mi correo, o escríbeme directo a </span><a class="js-mailto" href="#" translate="no"><span class="js-email">correo</span></a><span data-t="strips_b">.</span></p>
     </div>
     <div class="strips js-strips" role="group" aria-label="Papelitos con mi correo" data-t-label="strips_group"></div>
   </article>
@@ -345,7 +344,12 @@
     ownerName: "",
     replyBusinessDays: null
   }, window.LANDING_CONFIG || {});
-  var EMAIL = String(CFG.contactEmail || "").trim();
+  // Sin un correo propio no se muestra ninguno: el de ejemplo es de otra persona. Sin clave no se llama a Web3Forms.
+  CFG.contactEmail = String(CFG.contactEmail || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CFG.contactEmail) || /^tu-correo@ejemplo\.com$/i.test(CFG.contactEmail)) CFG.contactEmail = "";
+  if (!CFG.contactEmail) document.documentElement.classList.add("no-email");
+  CFG.web3formsKey = String(CFG.web3formsKey || "").trim().replace(/^YOUR_ACCESS_KEY$/, "");
+  var EMAIL = CFG.contactEmail;
   var OWNER = String(CFG.ownerName || "").trim();
   // Plazo de respuesta en días hábiles. Sin número (o con 0) no se promete ningún plazo.
   var REPLY = (function(v){ var n = parseInt(v, 10); return isFinite(n) && n >= 1 ? n : 0; })(CFG.replyBusinessDays);
@@ -460,6 +464,9 @@
       done_hand: "Got it!", done_text: function(e){ return "I’ll reply to " + e + (REPLY ? " within " + daysEn(REPLY) : " in a few days") + "."; },
       again: "Make another offer",
       err_a: "It didn’t go through from here. Email me at ", err_b: "; the message already includes your offer.",
+      err_only: "It didn’t go through from here. Please try again later.",
+      late_only: "No reply came back, so I can’t tell whether your offer reached me. Please try again later.",
+      mail_cut: "[The message was too long for this email: paste the rest here.]",
       err_late: "No reply came back, so I can’t tell whether your offer reached me. To be safe, email me at ",
       v_email_empty: "Your email is missing. I need it to reply.", v_email_bad: "That email looks incomplete.",
       v_amount_empty: "The amount is missing. A rough figure is fine.",
@@ -508,6 +515,9 @@
       done_hand: "¡Recibida!", done_text: function(e){ return (REPLY ? "Te contesto a " + e + " en " + daysEs(REPLY) : "En unos días te contesto a " + e) + "."; },
       again: "Hacer otra oferta",
       err_a: "No se pudo enviar desde aquí. Escríbeme a ", err_b: "; el correo ya va con tu oferta.",
+      err_only: "No se pudo enviar desde aquí. Vuelve a intentarlo más tarde.",
+      late_only: "No hubo respuesta y no sé si tu oferta me llegó. Vuelve a intentarlo más tarde.",
+      mail_cut: "[El mensaje era muy largo para este correo: pega aquí el resto.]",
       err_late: "No hubo respuesta y no sé si tu oferta me llegó. Por si acaso, escríbeme a ",
       v_email_empty: "Falta tu correo. Lo necesito para responderte.", v_email_bad: "Ese correo parece incompleto.",
       v_amount_empty: "Falta el monto. Una cifra aproximada sirve.",
@@ -735,8 +745,20 @@
   }
 
   // ---------- idioma y tema ----------
+  // Algunos programas de correo cortan los enlaces largos: el mensaje se acorta y se avisa.
+  function fitMail(href, message, notice){
+    var full = href(message), chars = Array.from(message), lo = 0, hi = chars.length;
+    if (full.length <= 2000) return full;
+    function cut(n){ return href(chars.slice(0, n).join("") + "…\n\n" + notice); }
+    while (lo < hi){ var mid = Math.ceil((lo + hi) / 2); if (cut(mid).length <= 2000) lo = mid; else hi = mid - 1; }
+    return cut(lo);
+  }
   function mailtoHref(amount, msg){
     return "mailto:" + EMAIL + "?subject=" + encodeURIComponent(T.mail_subject) + "&body=" + encodeURIComponent(T.mail_body(amount, msg));
+  }
+  function renderDone(){
+    handwrite($(".js-done-hand"), T.done_hand, "k" + lang, { amp: 0.8, plain: true });
+    $(".js-done-text").textContent = T.done_text(sentTo);
   }
   function render(){
     var aside = $(".js-aside");
@@ -756,7 +778,7 @@
     var f = $("#offerForm");
     f.querySelector('input[name="domain"]').value = DOMAIN;
     f.querySelector('input[name="subject"]').value = T.mail_subject;
-    if (!$(".js-done").hidden) handwrite($(".js-done-hand"), T.done_hand, "k" + lang, { amp: 0.8, plain: true });
+    if (!$(".js-done").hidden) renderDone();
     fitAll(false);   // los papelitos solo llevan el correo: los arrancados se quedan y solo cambia la etiqueta
     labelStrips();
   }
@@ -808,7 +830,7 @@
   $$(".langs button").forEach(function(b){ b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); }); });
 
   // ---------- oferta ----------
-  var form = $("#offerForm"), msg = $(".js-msg"), sendBtn = form.querySelector(".send"), failed = null;
+  var form = $("#offerForm"), msg = $(".js-msg"), sendBtn = form.querySelector(".send"), failed = null, sentTo = "";
   var emailIn = $("#f-email"), amountIn = $("#f-amount");
   // "1500", "1.500", "1,500.50" o "1500,5" (con o sin US$); null si está vacío, NaN si no se entiende.
   function parseAmount(v){
@@ -845,27 +867,34 @@
     if (bad) bad.focus();
     return !bad;
   }
+  function failHref(){
+    var n = parseAmount(amountIn.value), amount = n > 0 ? money(n) : amountIn.value.trim();
+    return fitMail(function(note){ return mailtoHref(amount, note); }, $("#f-msg").value.trim(), T.mail_cut);
+  }
+  // Si corrige la oferta tras el error, solo cambia el enlace: así el lector de pantalla no repite el aviso.
+  form.addEventListener("input", function(){ if (failed && EMAIL) $("a", msg).href = failHref(); });
   function renderFail(){
     msg.textContent = "";
     if (!failed) return;
+    if (!EMAIL){ msg.textContent = failed.late ? T.late_only : T.err_only; return; }
     msg.appendChild(document.createTextNode(failed.late ? T.err_late : T.err_a));
-    var a = document.createElement("a"); a.href = mailtoHref(money(failed.amount), failed.note); a.textContent = EMAIL; a.setAttribute("translate", "no");
+    var a = document.createElement("a"); a.href = failHref(); a.textContent = EMAIL; a.setAttribute("translate", "no");
     msg.appendChild(a);
     msg.appendChild(document.createTextNode(T.err_b));
   }
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
-    if (form.querySelector('input[name="botcheck"]').value) return;
     if (!validate()) return;
     failed = null; renderFail();
-    var who = emailIn.value.trim(), amount = String(parseAmount(amountIn.value)), note = $("#f-msg").value.trim();
+    var who = emailIn.value.trim(), amount = String(parseAmount(amountIn.value));
     var data = new FormData(form);
     data.set("offer_usd", amount);
     data.append("access_key", CFG.web3formsKey);
     sendBtn.disabled = true; sendBtn.setAttribute("aria-busy", "true"); sendBtn.textContent = T.sending;
     // Sin respuesta en 15 s se corta la espera; la oferta puede haber llegado igual.
     var ctl = new AbortController(), timer = setTimeout(function(){ ctl.abort(); }, 15000);
-    fetch("https://api.web3forms.com/submit", { method: "POST", body: data, headers: { "Accept": "application/json" }, signal: ctl.signal })
+    // Sin clave, o si el navegador llenó el campo oculto, no se envía y se ofrece el correo.
+    (!CFG.web3formsKey || data.get("botcheck") ? Promise.reject() : fetch("https://api.web3forms.com/submit", { method: "POST", body: data, headers: { "Accept": "application/json" }, signal: ctl.signal }))
       .then(function(r){ return r.json().then(function(j){ if (!r.ok || !j || j.success !== true) throw new Error("rejected"); }); })
       .then(function(){
         form.reset();
@@ -873,13 +902,13 @@
         form.querySelector('input[name="subject"]').value = T.mail_subject;
         $(".js-fields").hidden = true;
         var done = $(".js-done"); done.hidden = false;
-        handwrite($(".js-done-hand"), T.done_hand, "k" + lang, { amp: 0.8, plain: true });
-        $(".js-done-text").textContent = T.done_text(who);
+        sentTo = who; renderDone();
         done.focus();
       })
       .catch(function(){
-        failed = { late: ctl.signal.aborted, amount: Number(amount), note: note };
+        failed = { late: ctl.signal.aborted };
         renderFail();
+        form.querySelector('input[name="botcheck"]').value = "";   // así puede reintentar
       })
       .then(function(){ clearTimeout(timer); sendBtn.disabled = false; sendBtn.removeAttribute("aria-busy"); sendBtn.textContent = T.send; });
   });

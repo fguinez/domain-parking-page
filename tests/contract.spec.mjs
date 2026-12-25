@@ -46,7 +46,11 @@ function stallResponseBodies() {
   const send = window.fetch;
   window.fetch = async (url, init) => {
     await send(url, { ...init, signal: undefined });
-    const start = (body) => init.signal.addEventListener("abort", () => body.error(init.signal.reason));
+    const start = (body) => {
+      const fail = () => body.error(init.signal.reason);
+      if (init.signal.aborted) fail();
+      else init.signal.addEventListener("abort", fail);
+    };
     return new Response(new ReadableStream({ start }), { status: 200 });
   };
 }
@@ -203,6 +207,7 @@ for (const template of TEMPLATES) {
       await expect.poll(() => seen.offers.length).toBe(1);
       await page.clock.runFor(14_000);
       await expect(page.getByRole("button", { name: /^Enviando/ })).toBeVisible();
+      await page.locator('[name="message"]').fill("Editado mientras se enviaba");
       await page.clock.runFor(2_000);
 
       await expect(page.getByRole("button", { name: SUBMIT })).toBeEnabled();
@@ -212,24 +217,123 @@ for (const template of TEMPLATES) {
       await expectAccessible(page);
       await languageButton(page, "en").click();
       await expect(page.locator("main")).toContainText(/may not have arrived|can’t tell whether your offer reached me/i);
-      await expect(page.locator("main")).not.toContainText(/oferta/i);
-      expect(await visibleMailtos(page)).toContainEqual({ to: CONTACT, body: expect.stringMatching(/^(Hi|Hello)\b[^]*\b750\b/) });
+      expect(await page.locator("main").innerText()).not.toMatch(/oferta/i);
+      expect(await visibleMailtos(page)).toContainEqual({ to: CONTACT, body: expect.stringMatching(/^(Hi|Hello)\b[^]*\b750\b[^]*Editado mientras/) });
     });
 
-    test.describe(() => {
-      test.use({ javaScriptEnabled: false });
-      test("offers a contact and no form without JavaScript", async ({ page }) => {
-        await serve(page, template);
+    test("sends the offer by email when config.js does not load", async ({ page }) => {
+      const seen = await serve(page, template, { configJs: "abort" });
+      await page.goto(URL_ES);
+      await sendOffer(page);
+
+      await expect.poll(() => visibleMailtos(page)).toContainEqual({ to: CONTACT, body: expect.stringContaining("750") });
+      for (const { to } of await visibleMailtos(page)) expect(to).toBe(CONTACT);
+      expect(seen.offers).toEqual([]);
+    });
+
+    for (const WEB3FORMS_KEY of ["", "YOUR_ACCESS_KEY"]) {
+      test(`does not call Web3Forms with the access key "${WEB3FORMS_KEY}"`, async ({ page }) => {
+        const seen = await serve(page, template, { env: { WEB3FORMS_KEY } });
         await page.goto(URL_ES);
+        await sendOffer(page);
 
-        await expect(page.locator("form")).toBeHidden();
-        await expect(page.locator("form")).toHaveAttribute("method", "post");
-        await expect(page.locator(`a[href="mailto:${CONTACT}"]:visible`)).toHaveCount(2);
-        await expect(page.getByText("tu-correo@ejemplo.com").filter({ visible: true })).toHaveCount(0);
-        await expect(page.locator('a[href="#"]:visible')).toHaveCount(0);
-        await expect(page.locator("button:visible")).toHaveCount(0);
+        await expect.poll(() => visibleMailtos(page)).toContainEqual({ to: CONTACT, body: expect.stringContaining("750") });
+        expect(seen.offers).toEqual([]);
       });
+    }
+
+    for (const CONTACT_EMAIL of ["", "tu-correo@ejemplo.com"]) {
+      test(`shows errors and no address when the contact email is "${CONTACT_EMAIL}"`, async ({ page }) => {
+        const crashes = [];
+        page.on("pageerror", (error) => crashes.push(error.message));
+        await serve(page, template, { env: { CONTACT_EMAIL }, web3forms: REJECTED });
+        await page.goto(URL_ES);
+        await sendOffer(page);
+
+        await expect(page.locator("main")).toContainText("Vuelve a intentarlo más tarde.");
+        await languageButton(page, "en").click();
+        await page.locator('[name="offer_usd"]').fill("900");
+        await expect(page.locator("main")).toContainText("Please try again later.");
+        await expect(page.locator('a[href^="mailto:"]:visible')).toHaveCount(0);
+        expect(await page.locator("body").innerText()).not.toMatch(/tu-correo|(email me at|directly at|or email)\s*[.;,]/i);
+        await expectAccessible(page);
+        expect(crashes).toEqual([]);
+      });
+    }
+
+    test("updates the drafted email when the offer changes after a failure", async ({ page }) => {
+      await serve(page, template, { web3forms: REJECTED });
+      await page.goto(URL_ES);
+      await sendOffer(page);
+      await expect.poll(() => visibleMailtos(page)).toContainEqual({ to: CONTACT, body: expect.stringContaining("750") });
+      await page.locator('[name="offer_usd"]').fill("900");
+      await page.locator('[name="message"]').fill("Ahora con mensaje nuevo");
+
+      const drafts = (await visibleMailtos(page)).map(({ body }) => body);
+      expect(drafts).toContainEqual(expect.stringMatching(/900[^]*Ahora con mensaje nuevo/));
+      expect(drafts.join()).not.toContain("750");
     });
+
+    test("shortens a long message in the drafted email and says so", async ({ page }) => {
+      await serve(page, template, { web3forms: REJECTED });
+      await page.goto(URL_ES);
+      const longest = await page.locator('[name="name"]').getAttribute("maxlength");
+      await sendOffer(page, { ...OFFER, name: "ñ".repeat(Number(longest)), message: "Ñandú 🦤 ".repeat(400) });
+      await expect(page.getByRole("button", { name: SUBMIT })).toBeEnabled();
+
+      const hrefs = await page.locator('a[href^="mailto:"]:visible').evaluateAll((all) => all.map((a) => a.getAttribute("href")));
+      const draft = hrefs.find((href) => href.includes("750"));
+      expect(draft.length).toBeLessThanOrEqual(2000);
+      expect(draft.length).toBeGreaterThan(1900);
+      expect(decodeURIComponent(draft)).toMatch(/750[^]*Ñandú 🦤[^]*pega aquí el resto/);
+    });
+
+    test("tells a visitor whose browser fills the hidden field that the offer was not sent", async ({ page }) => {
+      const seen = await serve(page, template);
+      await page.goto(URL_ES);
+      await page.locator('[name="botcheck"]').evaluate((el) => { el.value = "autofilled"; });
+      await sendOffer(page);
+
+      await expect.poll(() => visibleMailtos(page)).toContainEqual({ to: CONTACT, body: expect.stringContaining("750") });
+      await expect(page.locator(CONFIRMATION[template])).toBeHidden();
+      expect(seen.offers).toEqual([]);
+      await page.getByRole("button", { name: SUBMIT }).click();
+      await expect(page.locator(CONFIRMATION[template])).toBeVisible();
+      expect(seen.offers).toHaveLength(1);
+    });
+
+    test("translates the confirmation with the page", async ({ page }) => {
+      await serve(page, template);
+      await page.goto(URL_ES);
+      await sendOffer(page);
+      const confirmation = page.locator(CONFIRMATION[template]);
+      await expect(confirmation).toContainText(/oferta|respondo/);
+      await languageButton(page, "en").click();
+
+      await expect(confirmation).toContainText(/I’ll|reply/);
+      await expect(confirmation).not.toContainText(/oferta|respondo/);
+    });
+
+    for (const [how, context, options] of [
+      ["without JavaScript", { javaScriptEnabled: false }, {}],
+      ["when inline scripts are blocked", {}, { csp: "script-src 'self'" }],
+    ]) {
+      test.describe(() => {
+        test.use(context);
+        test(`offers a contact and no form ${how}`, async ({ page }) => {
+          await serve(page, template, options);
+          await page.goto(URL_ES);
+
+          await expect(page.locator("form")).toBeHidden();
+          await expect(page.locator("form")).toHaveAttribute("method", "post");
+          await expect(page.locator(`a[href="mailto:${CONTACT}"]:visible`)).toHaveCount(2);
+          await expect(page.getByText("tu-correo@ejemplo.com").filter({ visible: true })).toHaveCount(0);
+          await expect(page.locator('a[href="#"]:visible')).toHaveCount(0);
+          await expect(page.locator("button:visible")).toHaveCount(0);
+          if (options.csp) await expectAccessible(page);
+        });
+      });
+    }
 
     test("reads anonymously and promises no date without the optional fields", async ({ page }) => {
       for (const REPLY_BUSINESS_DAYS of ["", "0"]) {
@@ -317,4 +421,37 @@ test("classic keeps the error in step with the language and the edited offer", a
   await page.locator('[name="offer_usd"]').fill("900");
   await expect(page.locator("#formMsg.err")).toContainText("Couldn't send");
   await expect(page.locator("#formMsg a")).toHaveAttribute("href", /My%20offer%20\(USD\)%3A%20900/);
+});
+
+test("letter keeps the amount and the promised date right when the language changes after sending", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-09T15:00:00Z"));
+  await serve(page, "letter", { env: { REPLY_BUSINESS_DAYS: "2" } });
+  await page.goto(URL_ES);
+  await sendOffer(page, { ...OFFER, amount: "1500" });
+  await expect(page.locator("#sent")).toContainText(/1\.500.*miércoles\s11/);
+  await page.clock.setFixedTime(new Date("2026-11-10T15:00:00Z"));
+  await languageButton(page, "en").click();
+
+  await expect(page.locator("#sent")).toContainText(/1,500.*Wednesday, November\s11/);
+});
+
+test("letter numbers its postscripts from the first one shown", async ({ page }) => {
+  await serve(page, "letter", { env: { CONTACT_EMAIL: "" } });
+  await page.goto(URL_ES);
+  await expect(page.locator(".js-proof")).toHaveText(/^P\.\sD\.:/);
+  await languageButton(page, "en").click();
+
+  await expect(page.locator(".js-proof")).toHaveText(/^P\.S\. /);
+});
+
+test("classic promises a current date to a second offer sent the next day", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-09T15:00:00Z"));
+  await serve(page, "classic", { env: { REPLY_BUSINESS_DAYS: "2" } });
+  await page.goto(URL_ES);
+  await sendOffer(page);
+  await expect(page.locator("#formMsg.ok")).toContainText(/miércoles\s11/);
+  await page.clock.setFixedTime(new Date("2026-11-10T15:00:00Z"));
+  await sendOffer(page);
+
+  await expect(page.locator("#formMsg.ok")).toContainText(/jueves\s12/);
 });

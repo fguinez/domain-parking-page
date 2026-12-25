@@ -37,9 +37,10 @@ export function parseConfig(configJs) {
 
 /**
  * Serves a build on any hostname and mocks everything else, so no request leaves the machine.
+ * `configJs: "abort"` makes config.js fail to load, and `csp` sets a Content-Security-Policy on the page.
  * `web3forms` answers the form: a Playwright fulfill object, "abort" for a network failure or "hang" for no reply.
  */
-export async function serve(page, template, { env = {}, web3forms = { json: { success: true } } } = {}) {
+export async function serve(page, template, { env = {}, configJs, csp, web3forms = { json: { success: true } } } = {}) {
   const site = build({ TEMPLATE: template, CONTACT_EMAIL: CONTACT, WEB3FORMS_KEY: "test-key", ...env });
   const seen = { external: [], offers: [] };
   let origin;
@@ -54,9 +55,10 @@ export async function serve(page, template, { env = {}, web3forms = { json: { su
     }
     if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
       origin = url.origin;
-      return route.fulfill({ contentType: "text/html; charset=utf-8", body: site.html });
+      return route.fulfill({ contentType: "text/html; charset=utf-8", headers: csp && { "content-security-policy": csp }, body: site.html });
     }
     if (url.origin === origin && url.pathname === "/config.js") {
+      if (configJs === "abort") return route.abort();
       return route.fulfill({ contentType: "text/javascript; charset=utf-8", body: site.configJs });
     }
     if (url.origin === origin && url.pathname === "/favicon.ico") return route.fulfill({ status: 404 });

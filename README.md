@@ -68,7 +68,7 @@ window.LANDING_CONFIG = {
 1. Go to <https://web3forms.com>, enter your email, and copy the Access Key it sends you (no account needed).
 2. Put it in `config.js` (`web3formsKey`).
 
-Without a valid key, submitting fails gracefully and offers the direct `mailto` instead.
+Without a key, the form does not call Web3Forms and offers the direct `mailto` instead.
 
 ## Local development
 

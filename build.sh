@@ -34,25 +34,39 @@ rm -rf dist
 mkdir -p dist
 cp "$SRC" dist/index.html
 
-# Write the contact email into the <noscript> blocks: without JavaScript, config.js never runs.
-noscript_email() {
-  if [ -z "$1" ]; then
-    echo "Warning: no contact email found; visitors without JavaScript will see tu-correo@ejemplo.com." >&2
+# Escape a value for the replacement side of sed's s|…|…|.
+sed_text() { sed -e 's/[\\&|]/\\&/g'; }
+# Write the contact email into the page, which needs it when JavaScript or config.js does not load.
+# Without one, the text shown without JavaScript names no address.
+page_email() {
+  email="$(printf '%s' "$1" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+  case "$(printf '%s' "$email" | tr '[:upper:]' '[:lower:]')" in
+    tu-correo@ejemplo.com|*[[:space:]]*|*@*@*) email='' ;;
+    ?*@?*.?*) ;;
+    *) email='' ;;
+  esac
+  if [ -z "$email" ]; then
+    echo "Warning: no contact email found; the page will show none." >&2
+    sed -e '/class="nojs"/,/<\/div>/{' \
+      -e 's|escríbeme a <a .*te interesa\.|activa JavaScript y recarga la página.|' \
+      -e 's|email me at <a .*you want\.|turn on JavaScript and reload the page.|' \
+      -e '}' "$SRC" > dist/index.html
     return 0
   fi
-  email="$(printf '%s' "$1" | tr -d '\r\n' | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' -e 's/[\\&|]/\\&/g')"
-  sed "/<noscript>/,/<\/noscript>/s|tu-correo@ejemplo\.com|${email}|g" "$SRC" > dist/index.html
+  js="$(str "$email" | sed -e 's/</\\u003c/g' | sed_text)"
+  html="$(printf '%s' "$email" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' | sed_text)"
+  sed -e "s|contactEmail: \"tu-correo@ejemplo\.com\"|contactEmail: ${js}|" -e "s|tu-correo@ejemplo\.com|${html}|g" "$SRC" > dist/index.html
 }
 
 if [ -z "${CONTACT_EMAIL}" ] && [ -f config.js ]; then
   cp config.js dist/config.js
   key="contactEmail[\"']\{0,1\}[[:space:]]*:[[:space:]]*"
-  noscript_email "$(sed -n -e '/^[[:space:]]*\/\//d' -e "s/.*${key}\"\([^\"]*\)\".*/\1/p" -e "s/.*${key}'\([^']*\)'.*/\1/p" config.js | head -n 1)"
+  page_email "$(sed -e 's/\/\*.*\*\///' -e '/\/\*/,/\*\//d' -e 's/^[[:space:]]*\/\/.*//' -e 's/[[:space:],]\/\/.*//' config.js | sed -n -e "s/.*${key}\"\([^\"]*\)\".*/\1/p" -e "s/.*${key}'\([^']*\)'.*/\1/p" | head -n 1)"
   echo "Built dist/ with template \"${TEMPLATE}\" and the local config.js"
   exit 0
 fi
 
-noscript_email "${CONTACT_EMAIL}"
+page_email "${CONTACT_EMAIL}"
 
 cat > dist/config.js <<EOF
 // Generated at build time from Cloudflare build variables; never committed.

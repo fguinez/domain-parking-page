@@ -222,9 +222,10 @@
   }
   :focus-visible{outline:2px solid var(--ink); outline-offset:2px; border-radius:4px}
 </style>
-<noscript>
-<style>#offerForm, .direct, .cta .js-mailto, .controls{display:none !important}</style>
-</noscript>
+<style>
+  .js .nojs, html:not(.js) #offerForm, html:not(.js) .direct, html:not(.js) .cta .js-mailto, html:not(.js) .controls, .no-email .direct, .no-email .cta .js-mailto{display:none !important}
+</style>
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
@@ -309,25 +310,23 @@
       <p class="direct"><span data-i18n="or_email">o escribe a</span> <a class="js-mailto" href="#"><span class="js-email">correo</span></a></p>
     </div>
 
-    <noscript>
-      <div>
-        <p class="lede">Sin JavaScript, esta página no puede mostrar el nombre del dominio ni enviar el formulario. Para hacer una oferta, escríbeme a <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> e indica qué dominio te interesa.</p>
-        <p class="lede" lang="en">Without JavaScript, this page can’t show the domain’s name or send the form. To make an offer, email me at <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> and say which domain you want.</p>
-      </div>
-    </noscript>
+    <div class="nojs">
+      <p class="lede">Sin JavaScript, esta página no puede mostrar el nombre del dominio ni enviar el formulario. Para hacer una oferta, escríbeme a <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> e indica qué dominio te interesa.</p>
+      <p class="lede" lang="en">Without JavaScript, this page can’t show the domain’s name or send the form. To make an offer, email me at <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> and say which domain you want.</p>
+    </div>
     <form id="offerForm" method="post" novalidate>
       <div class="field">
         <label for="f-name" data-i18n="l_name">Nombre</label>
-        <input id="f-name" name="name" type="text" autocomplete="name" required data-i18n-ph="ph_name" placeholder="Tu nombre o empresa" />
+        <input id="f-name" name="name" type="text" maxlength="100" autocomplete="name" required data-i18n-ph="ph_name" placeholder="Tu nombre o empresa" />
       </div>
       <div class="field row">
         <div class="field" style="margin:0">
           <label for="f-email" data-i18n="l_email">Tu email</label>
-          <input id="f-email" name="email" type="email" autocomplete="email" required data-i18n-ph="ph_email" placeholder="tucorreo@ejemplo.com" />
+          <input id="f-email" name="email" type="email" maxlength="254" autocomplete="email" required data-i18n-ph="ph_email" placeholder="tucorreo@ejemplo.com" />
         </div>
         <div class="field" style="margin:0">
           <label for="f-amount" data-i18n="l_amount">Oferta (USD)</label>
-          <input id="f-amount" name="offer_usd" type="text" inputmode="numeric" data-i18n-ph="ph_amount" placeholder="Ej: 500" />
+          <input id="f-amount" name="offer_usd" type="text" maxlength="30" inputmode="numeric" data-i18n-ph="ph_amount" placeholder="Ej: 500" />
         </div>
       </div>
       <div class="field">
@@ -368,6 +367,11 @@
     replyBusinessDays: 0,
     ownerTimeZone: "America/Santiago"
   }, window.LANDING_CONFIG || {});
+  // Sin un correo propio no se muestra ninguno: el de ejemplo es de otra persona. Sin clave no se llama a Web3Forms.
+  CFG.contactEmail = String(CFG.contactEmail || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CFG.contactEmail) || /^tu-correo@ejemplo\.com$/i.test(CFG.contactEmail)) CFG.contactEmail = "";
+  if (!CFG.contactEmail) document.documentElement.classList.add("no-email");
+  CFG.web3formsKey = String(CFG.web3formsKey || "").trim().replace(/^YOUR_ACCESS_KEY$/, "");
   var OWNER = String(CFG.ownerName || "").trim();
   // Días hábiles para responder. Vacío, 0 o null: la página no promete ningún plazo.
   var REPLY_DAYS = Math.min(365, Math.floor(Number(CFG.replyBusinessDays)) || 0);
@@ -602,6 +606,9 @@
       l_name:"Nombre", l_email:"Tu email", l_amount:"Oferta (USD)", l_msg:"Mensaje (opcional)",
       ph_name:"Tu nombre o empresa", ph_email:"tucorreo@ejemplo.com", ph_amount:"Ej: 500", ph_msg:"Para qué proyecto lo quieres, plazos, etc.",
       f_submit:"Enviar oferta", f_sending:"Enviando…",
+      f_err_only:"No se pudo enviar. Vuelve a intentarlo más tarde.",
+      f_late_only:"No hubo respuesta y tu oferta puede no haber llegado. Vuelve a intentarlo más tarde.",
+      mail_cut:"[El mensaje era muy largo para este correo: pega aquí el resto.]",
       f_err:"No se pudo enviar. Escribe directo a ", f_err_end:"; el correo ya lleva tu oferta.",
       f_late:"No hubo respuesta y tu oferta puede no haber llegado. Por si acaso, escribe directo a ",
       footer:"Página de venta independiente · venta privada",
@@ -625,6 +632,9 @@
       l_name:"Name", l_email:"Your email", l_amount:"Offer (USD)", l_msg:"Message (optional)",
       ph_name:"Your name or company", ph_email:"you@example.com", ph_amount:"e.g. 500", ph_msg:"What project it's for, timeline, etc.",
       f_submit:"Send offer", f_sending:"Sending…",
+      f_err_only:"Couldn't send. Please try again later.",
+      f_late_only:"No reply came back, so your offer may not have arrived. Please try again later.",
+      mail_cut:"[The message was too long for this email: paste the rest here.]",
       f_err:"Couldn't send. Email directly at ", f_err_end:"; the message already includes your offer.",
       f_late:"No reply came back, so your offer may not have arrived. To be safe, email directly at ",
       footer:"Independent sale page · private sale",
@@ -642,6 +652,14 @@
   var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
   var lang = "es";
 
+  // Algunos programas de correo cortan los enlaces largos: el mensaje se acorta y se avisa.
+  function fitMail(href, message, notice){
+    var full = href(message), chars = Array.from(message), lo = 0, hi = chars.length;
+    if (full.length <= 2000) return full;
+    function cut(n){ return href(chars.slice(0, n).join("") + "…\n\n" + notice); }
+    while (lo < hi){ var mid = Math.ceil((lo + hi) / 2); if (cut(mid).length <= 2000) lo = mid; else hi = mid - 1; }
+    return cut(lo);
+  }
   // Sin oferta, el correo lleva los campos en blanco; con ella, lo que la persona escribió en el formulario.
   function mailtoHref(offer){
     var t = I18N[lang];
@@ -705,30 +723,35 @@
   });
 
   var form = $("#offerForm"), msg = $("#formMsg"), submitBtn = form.querySelector('button[type="submit"]');
+  var sent = false;  // confirmación a la vista
   var failed = "";   // error a la vista: "f_err", o "f_late" si no hubo respuesta a tiempo
   function failHref(){
-    return mailtoHref({
-      name: $("#f-name").value.trim(), email: $("#f-email").value.trim(),
-      amount: $("#f-amount").value.trim(), message: $("#f-msg").value.trim()
-    });
+    return fitMail(function(message){
+      return mailtoHref({
+        name: $("#f-name").value.trim(), email: $("#f-email").value.trim(),
+        amount: $("#f-amount").value.trim(), message: message
+      });
+    }, $("#f-msg").value.trim(), I18N[lang].mail_cut);
   }
   function renderFail(){
+    if(sent) msg.textContent = DYN[lang].ok();
     if(!failed) return;
     var t = I18N[lang], a = document.createElement("a");
     a.href = failHref(); a.textContent = CFG.contactEmail;
     msg.className = "form-msg err";
-    msg.textContent = t[failed];
+    msg.textContent = t[CFG.contactEmail ? failed : failed + "_only"];
+    if(!CFG.contactEmail) return;
     msg.appendChild(a);
     msg.appendChild(document.createTextNode(t.f_err_end));
   }
   // Si corrige la oferta tras el error, solo cambia el enlace: así el lector de pantalla no repite el aviso.
-  form.addEventListener("input", function(){ if(failed) msg.querySelector("a").href = failHref(); });
+  form.addEventListener("input", function(){ if(failed && CFG.contactEmail) msg.querySelector("a").href = failHref(); });
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
     var t = I18N[lang];
-    if(form.querySelector('input[name="botcheck"]').value){ return; }
     if(!form.checkValidity()){ form.reportValidity(); return; }
-    failed = ""; msg.className = "form-msg"; msg.textContent = "";
+    if(refreshReplyBy()){ failed = ""; sent = false; setLang(lang); }
+    failed = ""; sent = false; msg.className = "form-msg"; msg.textContent = "";
     submitBtn.disabled = true; submitBtn.textContent = t.f_sending;
 
     var endpoint = "https://api.web3forms.com/submit";
@@ -736,7 +759,8 @@
     data.append("access_key", CFG.web3formsKey);
     // Sin respuesta en 15 s se corta la espera; la oferta puede haber llegado igual.
     var ctl = new AbortController(), timer = setTimeout(function(){ ctl.abort(); }, 15000);
-    fetch(endpoint, { method:"POST", body:data, headers:{ "Accept":"application/json" }, signal:ctl.signal })
+    // Sin clave, o si el navegador llenó el campo oculto, no se envía y se ofrece el correo.
+    (!CFG.web3formsKey || data.get("botcheck") ? Promise.reject() : fetch(endpoint, { method:"POST", body:data, headers:{ "Accept":"application/json" }, signal:ctl.signal }))
       .then(function(r){
         if(!r.ok) throw new Error("status " + r.status);
         return r.json();
@@ -744,16 +768,19 @@
       .then(function(j){
         // Web3Forms puede rechazar la oferta con un 200 y {"success": false}.
         if(!j || j.success !== true) throw new Error("rejected");
-        form.reset(); applyDomain(); msg.className="form-msg ok"; msg.textContent=DYN[lang].ok();
+        form.reset(); applyDomain(); sent = true; msg.className="form-msg ok"; msg.textContent=DYN[lang].ok();
       })
-      .catch(function(){ failed = ctl.signal.aborted ? "f_late" : "f_err"; renderFail(); })
+      .catch(function(){
+        failed = ctl.signal.aborted ? "f_late" : "f_err"; renderFail();
+        form.querySelector('input[name="botcheck"]').value = "";   // así puede reintentar
+      })
       .then(function(){ clearTimeout(timer); submitBtn.disabled=false; submitBtn.textContent=I18N[lang].f_submit; });
   });
 
   var initLang; try{ initLang = localStorage.getItem("landing_lang"); }catch(e){}
   if(!initLang){ initLang = (navigator.language||"es").toLowerCase().indexOf("es")===0 ? "es" : "en"; }
   setLang(initLang);
-  document.addEventListener("visibilitychange", function(){ if (!document.hidden && refreshReplyBy()) setLang(lang); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && !sent && refreshReplyBy()) setLang(lang); });
 
   // dispara animaciones de entrada tras el primer render (no en reduced-motion)
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
