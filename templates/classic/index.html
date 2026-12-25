@@ -24,35 +24,35 @@
   /* ---------- tokens · BOURSE (light por defecto: papel hueso + tinta) ---------- */
   :root{
     --paper:#EFEDE6; --surface:#FAF8F2; --sunk:#E7E4DA;
-    --ink:#16160F; --graphite:#6E6D64; --faint:#9a9789;
+    --ink:#16160F; --graphite:#605F56; --faint:#6C6A5E;
     --hair:#D6D4CB; --hair-strong:#C6C3B7;
     --cta:#1C2B33; --cta-ink:#F2F0E8; --cta-hover:#243740;
-    --seal:#BF3A2B; --ring:rgba(28,43,51,.30);
+    --seal:#B83628; --ring:rgba(28,43,51,.30);
     --grotesque:"Bricolage Grotesque","Helvetica Neue","Arial Nova",Arial,sans-serif;
     --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
   }
   @media (prefers-color-scheme:dark){
     :root{
       --paper:#141410; --surface:#1C1C15; --sunk:#242419;
-      --ink:#ECEAE0; --graphite:#A19E90; --faint:#6f6d60;
+      --ink:#ECEAE0; --graphite:#A19E90; --faint:#8B8878;
       --hair:#302F25; --hair-strong:#3D3B2E;
       --cta:#ECEAE0; --cta-ink:#141410; --cta-hover:#ffffff;
-      --seal:#E0574A; --ring:rgba(236,234,224,.30);
+      --seal:#E3665A; --ring:rgba(236,234,224,.30);
     }
   }
   :root[data-theme="light"]{
     --paper:#EFEDE6; --surface:#FAF8F2; --sunk:#E7E4DA;
-    --ink:#16160F; --graphite:#6E6D64; --faint:#9a9789;
+    --ink:#16160F; --graphite:#605F56; --faint:#6C6A5E;
     --hair:#D6D4CB; --hair-strong:#C6C3B7;
     --cta:#1C2B33; --cta-ink:#F2F0E8; --cta-hover:#243740;
-    --seal:#BF3A2B; --ring:rgba(28,43,51,.30);
+    --seal:#B83628; --ring:rgba(28,43,51,.30);
   }
   :root[data-theme="dark"]{
     --paper:#141410; --surface:#1C1C15; --sunk:#242419;
-    --ink:#ECEAE0; --graphite:#A19E90; --faint:#6f6d60;
+    --ink:#ECEAE0; --graphite:#A19E90; --faint:#8B8878;
     --hair:#302F25; --hair-strong:#3D3B2E;
     --cta:#ECEAE0; --cta-ink:#141410; --cta-hover:#ffffff;
-    --seal:#E0574A; --ring:rgba(236,234,224,.30);
+    --seal:#E3665A; --ring:rgba(236,234,224,.30);
   }
 
   *{box-sizing:border-box}
@@ -593,11 +593,15 @@
       l_name:"Nombre", l_email:"Tu email", l_amount:"Oferta (USD)", l_msg:"Mensaje (opcional)",
       ph_name:"Tu nombre o empresa", ph_email:"tucorreo@ejemplo.com", ph_amount:"Ej: 500", ph_msg:"Para qué proyecto lo quieres, plazos, etc.",
       f_submit:"Enviar oferta", f_sending:"Enviando…",
-      f_err:"No se pudo enviar. Escribe directo a ",
+      f_err:"No se pudo enviar. Escribe directo a ", f_err_end:"; el correo ya lleva tu oferta.",
       footer:"Página de venta independiente · venta privada",
       repo:"Plantilla disponible en GitHub",
       mail_subject:"Oferta por "+DOMAIN,
-      mail_body:(OWNER ? "Hola " + OWNER + "," : "Hola,") + "\n\nMe interesa el dominio "+DOMAIN+".\nMi oferta (USD): \nPara qué lo quiero: \n\nGracias."
+      mail_body:function(o){
+        return (OWNER ? "Hola " + OWNER + "," : "Hola,") + "\n\nMe interesa el dominio " + DOMAIN + ".\nMi oferta (USD): " +
+               (o ? o.amount + (o.message ? "\n\n" + o.message : "") : "\nPara qué lo quiero: ") +
+               "\n\nGracias." + (o ? "\n" + o.name + "\n" + o.email : "");
+      }
     },
     en: {
       brand:"for sale", status_v:"Available", offers_v:"Invited",
@@ -611,17 +615,29 @@
       l_name:"Name", l_email:"Your email", l_amount:"Offer (USD)", l_msg:"Message (optional)",
       ph_name:"Your name or company", ph_email:"you@example.com", ph_amount:"e.g. 500", ph_msg:"What project it's for, timeline, etc.",
       f_submit:"Send offer", f_sending:"Sending…",
-      f_err:"Couldn't send. Email directly at ",
+      f_err:"Couldn't send. Email directly at ", f_err_end:"; the message already includes your offer.",
       footer:"Independent sale page · private sale",
       repo:"Template available on GitHub",
       mail_subject:"Offer for "+DOMAIN,
-      mail_body:(OWNER ? "Hi " + OWNER + "," : "Hi,") + "\n\nI'm interested in the domain "+DOMAIN+".\nMy offer (USD): \nWhat I'd use it for: \n\nThanks."
+      mail_body:function(o){
+        return (OWNER ? "Hi " + OWNER + "," : "Hi,") + "\n\nI'm interested in the domain " + DOMAIN + ".\nMy offer (USD): " +
+               (o ? o.amount + (o.message ? "\n\n" + o.message : "") : "\nWhat I'd use it for: ") +
+               "\n\nThanks." + (o ? "\n" + o.name + "\n" + o.email : "");
+      }
     }
   };
 
   var $ = function(s,r){return (r||document).querySelector(s);};
   var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
   var lang = "es";
+
+  // Sin oferta, el correo lleva los campos en blanco; con ella, lo que la persona escribió en el formulario.
+  function mailtoHref(offer){
+    var t = I18N[lang];
+    return "mailto:" + CFG.contactEmail +
+           "?subject=" + encodeURIComponent(t.mail_subject) +
+           "&body=" + encodeURIComponent(t.mail_body(offer));
+  }
 
   function applyDomain(){
     $$(".js-domain").forEach(function(el){ el.textContent = DOMAIN; });
@@ -633,10 +649,7 @@
     document.title = DOMAIN + " · " + (lang === "es" ? "en venta" : "for sale");
     $$(".js-email").forEach(function(el){ el.textContent = CFG.contactEmail; });
     var t = I18N[lang];
-    var href = "mailto:" + CFG.contactEmail +
-               "?subject=" + encodeURIComponent(t.mail_subject) +
-               "&body=" + encodeURIComponent(t.mail_body);
-    $$(".js-mailto").forEach(function(a){ a.setAttribute("href", href); });
+    $$(".js-mailto").forEach(function(a){ a.setAttribute("href", mailtoHref()); });
     var f = $("#offerForm");
     f.querySelector('input[name="domain"]').value = DOMAIN;
     f.querySelector('input[name="subject"]').value = t.mail_subject;
@@ -690,15 +703,28 @@
 
     var endpoint = "https://api.web3forms.com/submit";
     var data = new FormData(form);
+    var offer = {
+      name: $("#f-name").value.trim(), email: $("#f-email").value.trim(),
+      amount: $("#f-amount").value.trim(), message: $("#f-msg").value.trim()
+    };
     data.append("access_key", CFG.web3formsKey);
     fetch(endpoint, { method:"POST", body:data, headers:{ "Accept":"application/json" } })
       .then(function(r){
-        if(r.ok){ form.reset(); applyDomain(); msg.className="form-msg ok"; msg.textContent=DYN[lang].ok(); }
-        else { throw new Error("bad status"); }
+        if(!r.ok) throw new Error("status " + r.status);
+        return r.json().catch(function(){ return {}; });
+      })
+      .then(function(j){
+        // Web3Forms puede rechazar la oferta con un 200 y {"success": false}.
+        if(j && j.success === false) throw new Error("rejected");
+        form.reset(); applyDomain(); msg.className="form-msg ok"; msg.textContent=DYN[lang].ok();
       })
       .catch(function(){
+        var tx = I18N[lang], a = document.createElement("a");
+        a.href = mailtoHref(offer); a.textContent = CFG.contactEmail;
         msg.className = "form-msg err";
-        msg.innerHTML = t.f_err + '<a href="mailto:'+CFG.contactEmail+'">'+CFG.contactEmail+'</a>';
+        msg.textContent = tx.f_err;
+        msg.appendChild(a);
+        msg.appendChild(document.createTextNode(tx.f_err_end));
       })
       .then(function(){ submitBtn.disabled=false; submitBtn.textContent=label; });
   });
