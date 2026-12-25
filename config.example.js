@@ -10,6 +10,10 @@ window.LANDING_CONFIG = {
   replyBusinessDays: 0,   // opcional: prometer respuesta en N días hábiles; 0 o vacío = sin plazo
   ownerTimeZone: "America/Santiago", // zona horaria para contar ese plazo (no se muestra)
 
+  // Opcional: otros dominios tuyos en venta, separados por comas ("ejemplo.cl, ñandú.example").
+  // Vacío = la página no muestra esa sección. Cada dominio que pongas aquí queda público en todas tus páginas.
+  otherDomains: "",
+
   // Solo para el template "letter":
   letterDate: "",         // fecha de la carta, YYYY-MM-DD; vacío = sin fecha
   signatureUrl: "",       // URL de un escaneo de tu firma (tinta oscura sobre blanco)

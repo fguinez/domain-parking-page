@@ -1,0 +1,7 @@
+  html[lang="es"] #others-h [lang="en"], html[lang="en"] #others-h [lang="es"]{display:none}
+  .others{width:min(65rem, 100% - 2rem); margin:0 auto 4rem; padding-top:1.25rem; border-top:2px solid var(--ink)}
+  @media (min-width:40.0625em){ .others{width:min(65rem, 100% - 4rem)} }
+  .others h2{font-size:1.375rem; margin-bottom:.35rem}
+  .others ul{display:flex; flex-wrap:wrap; gap:0 2rem; margin:0; padding:0; list-style:none}
+  .others li{min-width:0; max-width:100%; padding:.5rem 0}
+  .others a{overflow-wrap:anywhere}

@@ -1,0 +1,77 @@
+<aside class="others" id="others" aria-labelledby="others-h" hidden>
+  <h2 id="others-h"><span lang="es">Otros dominios en venta</span><span lang="en">Other domains for sale</span></h2>
+  <ul id="others-list" role="list"></ul>
+</aside>
+<script>
+// Lists the domains named in otherDomains, and only those. build.sh adds this file to the page when that list is not empty.
+document.addEventListener("DOMContentLoaded", function(){
+  "use strict";
+  var MAX = 6;
+
+  // Punycode form of a domain name, or "" when it is not one (a URL, an IP, a typo).
+  function toAscii(name){
+    if (/[\/:@?#\\%]/.test(name)) return "";
+    var host;
+    try { host = new URL("http://" + name).hostname; } catch (e) { return ""; }
+    // Some browsers accept an xn-- label that decodes to nothing.
+    if (host.split(".").some(function(label){ return label.slice(0, 4) === "xn--" && !punyDecode(label.slice(4)); })) return "";
+    return /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])$/.test(host) ? host : "";
+  }
+
+  // RFC 3492, as in the templates: xn--and-6ma2c -> ñandú
+  function punyDecode(input){
+    var base = 36, tMin = 1, tMax = 26, out = [], i = 0, n = 128, bias = 72;
+    var basic = input.lastIndexOf("-");
+    for (var j = 0; j < basic; j++) out.push(input.charCodeAt(j));
+    for (var idx = basic > 0 ? basic + 1 : 0; idx < input.length;){
+      var oldi = i, w = 1;
+      for (var k = base;; k += base){
+        if (idx >= input.length) return null;
+        var c = input.charCodeAt(idx++), digit = c - 48 < 10 ? c - 22 : c - 97;
+        i += digit * w;
+        var t = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
+        if (digit < t) break;
+        w *= base - t;
+      }
+      var len = out.length + 1, delta = Math.floor((i - oldi) / (oldi === 0 ? 700 : 2));
+      delta += Math.floor(delta / len);
+      for (bias = 0; delta > 455; bias += base) delta = Math.floor(delta / 35);
+      bias += Math.floor((36 * delta) / (delta + 38));
+      n += Math.floor(i / len);
+      i %= len;
+      out.splice(i++, 0, n);
+    }
+    try { return String.fromCodePoint.apply(String, out); } catch (e) { return null; }
+  }
+  function toReadable(ascii){
+    return ascii.split(".").map(function(label){ return label.slice(0, 4) === "xn--" ? punyDecode(label.slice(4)) : label; }).join(".");
+  }
+
+  // The template leaves the current domain in the form. Without it nothing is listed: it could be the current one.
+  var here = toAscii(document.querySelector('#offerForm input[name="domain"]').value);
+  if (!here) return;
+  var domains = [];
+  String((window.LANDING_CONFIG || {}).otherDomains || "").split(/[\s,;]+/).forEach(function(name){
+    var ascii = name && toAscii(name);
+    if (name && !ascii) console.warn("otherDomains: ignoring \"" + name + "\", which is not a domain name.");
+    if (ascii && domains.indexOf(ascii) < 0) domains.push(ascii);
+  });
+  // Start after the current domain and go around, so each page always shows the same ones and a long list is all seen.
+  var at = domains.indexOf(here);
+  var shown = domains.slice(at + 1).concat(domains.slice(0, at + 1)).filter(function(ascii){
+    return ascii !== here && ascii.slice(-here.length - 1) !== "." + here;
+  }).slice(0, MAX);
+  if (!shown.length) return;
+
+  shown.forEach(function(ascii){
+    var item = document.createElement("li"), link = document.createElement("a");
+    link.href = "https://" + ascii + "/";
+    link.rel = "noreferrer";
+    link.setAttribute("translate", "no");
+    link.textContent = toReadable(ascii);
+    item.appendChild(link);
+    document.getElementById("others-list").appendChild(item);
+  });
+  document.getElementById("others").hidden = false;
+});
+</script>

@@ -40,8 +40,8 @@ export function parseConfig(configJs) {
  * `configJs: "abort"` makes config.js fail to load, and `csp` sets a Content-Security-Policy on the page.
  * `web3forms` answers the form: a Playwright fulfill object, "abort" for a network failure or "hang" for no reply.
  */
-export async function serve(page, template, { env = {}, configJs, csp, web3forms = { json: { success: true } } } = {}) {
-  const site = build({ TEMPLATE: template, CONTACT_EMAIL: CONTACT, WEB3FORMS_KEY: "test-key", ...env });
+export async function serve(page, template, { env = {}, localConfig, configJs, csp, web3forms = { json: { success: true } } } = {}) {
+  const site = build({ TEMPLATE: template, CONTACT_EMAIL: CONTACT, WEB3FORMS_KEY: "test-key", ...env }, { localConfig });
   const seen = { external: [], offers: [] };
   let origin;
   await page.route("**/*", async (route) => {

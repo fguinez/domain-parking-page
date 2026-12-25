@@ -1,0 +1,6 @@
+  html[lang="es"] #others-h [lang="en"], html[lang="en"] #others-h [lang="es"]{display:none}
+  .others{width:min(100% - 2rem, 29em); margin:3.2rem auto 0}
+  .others h2{margin:0 0 .2em; font-size:1em; font-weight:600}
+  .others ul{display:flex; flex-wrap:wrap; gap:0 1.6em; margin:0; padding:0; list-style:none}
+  .others li{min-width:0; max-width:100%}
+  .others a{display:inline-block; padding:.45em 0; overflow-wrap:anywhere}
