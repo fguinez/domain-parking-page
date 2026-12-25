@@ -8,12 +8,14 @@ const URL_ES = "http://brisa.cl/";
 const OFFER = { name: "Visitante Prueba", email: "visitor@example.com", amount: "750", message: "Para un café & té, ¿sí?" };
 const REJECTED = { status: 200, json: { success: false, message: "Invalid access key" } };
 const CONFIRMATION = { classic: "#formMsg.ok", letter: "#sent", sign: ".js-done", steps: "#sent" };
+// letter draws ruled lines behind its message field with a gradient, which axe cannot measure.
+const UNMEASURABLE = ["#f-msg"];
 const SUBMIT = /^(Enviar (mi )?oferta|Send (my )?offer)$/;
 const EM_DASH = /—|&mdash;|&#8212;|&#x2014;|\\u2014/i;
 
 const FAILURES = [
   ["a 200 with success: false", REJECTED],
-  ["a 500", { status: 500, json: { success: false } }],
+  ["a 500", { status: 500, contentType: "text/html", body: "<h1>Server error</h1>" }],
   ["a network failure", "abort"],
 ];
 
@@ -52,9 +54,14 @@ const looksDark = (page) =>
   });
 
 async function expectAccessible(page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  // Without ignorePseudo, axe skips the contrast of any text near a decorative ::before or ::after.
+  const checks = { "color-contrast": { options: { ignorePseudo: true } } };
+  const { violations, incomplete } = await new AxeBuilder({ page }).options({ checks }).analyze();
   const serious = violations.filter((v) => ["serious", "critical"].includes(v.impact));
-  expect(serious.flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target}: ${n.failureSummary}`))).toEqual([]);
+  const unmeasured = incomplete
+    .filter((v) => v.id === "color-contrast")
+    .map((v) => ({ ...v, nodes: v.nodes.filter((n) => !UNMEASURABLE.includes(String(n.target))) }));
+  expect([...serious, ...unmeasured].flatMap((v) => v.nodes.map((n) => `${v.id} ${n.target}: ${n.failureSummary}`))).toEqual([]);
 }
 
 for (const template of TEMPLATES) {
@@ -135,6 +142,7 @@ for (const template of TEMPLATES) {
           await sendOffer(page);
           await failed;
           await expect(page.getByRole("button", { name: SUBMIT })).toBeEnabled();
+          await expect(page.locator(CONFIRMATION[template])).toBeHidden();
           await expectAccessible(page);
         });
       });
@@ -145,6 +153,8 @@ for (const template of TEMPLATES) {
       await page.goto(URL_ES, { waitUntil: "networkidle" });
 
       expect(seen).toEqual({ external: [], offers: [] });
+      await expect(page.locator('link[rel~="preconnect"], link[rel~="dns-prefetch"], iframe')).toHaveCount(0);
+      for (const { to } of await visibleMailtos(page)) expect(to).toBe(CONTACT);
     });
 
     test("confirms an accepted offer and sends every field", async ({ page }) => {
@@ -200,6 +210,16 @@ for (const template of TEMPLATES) {
       await expect(page.locator("body")).toContainText(template === "sign" ? /within two business days/ : /Tuesday, December\s29/);
     });
 
+    if (template !== "sign") {
+      test("counts the reply date from the owner's time zone", async ({ page }) => {
+        await page.clock.setFixedTime(new Date("2026-11-11T01:00:00Z"));
+        await serve(page, template, { env: { REPLY_BUSINESS_DAYS: "1", OWNER_TIME_ZONE: "America/Santiago" } });
+        await page.goto(URL_ES);
+
+        await expect(page.locator("body")).toContainText(/miércoles\s11\sde\snoviembre/);
+      });
+    }
+
     for (const [host, registry] of [
       ["xn--and-6ma2c.cl", "https://www.nic.cl/registry/Whois.do?d=%C3%B1and%C3%BA.cl"],
       ["brisa.com", "https://lookup.icann.org/es"],
@@ -237,3 +257,23 @@ for (const [locale, body] of [
     });
   });
 }
+
+test("classic does not confirm a 200 that Web3Forms did not send", async ({ page }) => {
+  await serve(page, "classic", { web3forms: { status: 200, contentType: "text/html", body: "<h1>Sign in to the Wi-Fi</h1>" } });
+  await page.goto(URL_ES);
+  await sendOffer(page);
+
+  await expect(page.locator("#formMsg.err")).toBeVisible();
+});
+
+test("classic keeps the error in step with the language and the edited offer", async ({ page }) => {
+  await serve(page, "classic", { web3forms: REJECTED });
+  await page.goto(URL_ES);
+  await sendOffer(page);
+  await expect(page.locator("#formMsg.err")).toContainText("No se pudo enviar");
+
+  await languageButton(page, "en").click();
+  await page.locator('[name="offer_usd"]').fill("900");
+  await expect(page.locator("#formMsg.err")).toContainText("Couldn't send");
+  await expect(page.locator("#formMsg a")).toHaveAttribute("href", /My%20offer%20\(USD\)%3A%20900/);
+});

@@ -51,7 +51,7 @@ export async function serve(page, template, { env = {}, web3forms = { json: { su
       if (web3forms === "abort") return route.abort();
       return route.fulfill({ headers: { "access-control-allow-origin": "*" }, ...web3forms });
     }
-    if (request.isNavigationRequest()) {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
       origin = url.origin;
       return route.fulfill({ contentType: "text/html; charset=utf-8", body: site.html });
     }
