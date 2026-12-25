@@ -86,7 +86,7 @@ appears on localhost / IPs / preview hosts.
 
 ## Tests
 
-Playwright and axe check the [shared contract](./templates/README.md#shared-contract) on every
+Playwright and axe check most of the [shared contract](./templates/README.md#shared-contract) on every
 template, plus the `build.sh` variables. Web3Forms is always mocked: no offer is ever sent.
 
 ```bash
