@@ -81,15 +81,17 @@ OTHER_DOMAINS=ejemplo.cl, ñandú.example, example.com
   anyone can open, even the names a page is not showing. It also tells visitors that those domains have the
   same owner. Leave out any domain you don't want linked to the others.
 - Separate the names with commas, semicolons, spaces or line breaks. Write accented names either way
-  (`ñandú.example` or its `xn--` form): they are shown readable and linked in punycode.
+  (`ñandú.example` or its `xn--` form): they are shown readable and linked in punycode,
+  without a leading `www.`.
 - The current domain is never listed. Each page shows up to 6: the ones after it in your list, going around
   to the start. They stay the same until you change the list, and all of a long list gets shown somewhere.
 - Links go to `https://<domain>/` in the same tab, with no tracking and no referrer. Nothing checks that the
   domain is attached to your deployment, so list only domains that already show a parking page, and remove
   a domain from the list when it sells.
-- Something that is not a domain name (a URL, an IP address, a typo) is left out with a warning in the build
-  log. With no valid name left, the page has no section. In a local `config.js` the warning is in the
-  browser console instead.
+- Something that can't be a domain name (a URL, an IP address, a name in curly quotes) is left out with a
+  warning in the build log. With no valid name left, the page has no section. The browser console warns
+  about the rest: an invalid `xn--` name, a part over 63 characters, and anything in a local `config.js`.
+  A well-written name that is simply not yours can't be detected, so check the links.
 - Without JavaScript the section is not shown, because the page can't tell which domain it is on.
 
 To turn it off, delete the variable and build again: the result is the same as before turning it on.

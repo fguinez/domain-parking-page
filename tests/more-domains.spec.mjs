@@ -66,7 +66,7 @@ for (const template of TEMPLATES) {
         await serve(page, template, { env: { OTHER_DOMAINS: `www.ñandú.cl ${LIST} XN--AND-6MA2C.cl` } });
         await page.goto(url);
 
-        expect(await names(page)).toEqual(["piña.example", "ejemplo.cl", "example.com"]);
+        expect(await names(page)).toEqual(["ejemplo.cl", "example.com", "piña.example"]);
       });
     }
 
@@ -114,6 +114,8 @@ for (const template of TEMPLATES) {
               .analyze();
             expect([...violations, ...incomplete].map((v) => v.id)).toEqual([]);
             const boxes = await page.locator("#others a").evaluateAll((all) => all.map((a) => a.getBoundingClientRect().toJSON()));
+            expect(boxes).toHaveLength(4);
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
             for (const { left, right, height } of boxes) {
               expect(left).toBeGreaterThanOrEqual(0);
               expect(right).toBeLessThanOrEqual(width);
@@ -132,9 +134,12 @@ for (const template of TEMPLATES) {
       for (let i = 0; i < 20 && !(await first.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
 
       await expect(first).toBeFocused();
-      expect(await first.evaluate((el) => { const s = getComputedStyle(el); return s.outlineStyle !== "none" && s.outlineWidth !== "0px"; })).toBe(true);
+      const look = () => first.evaluate((el) => { const s = getComputedStyle(el); return [s.backgroundColor, s.outlineStyle === "none" ? "" : s.outlineColor]; });
+      const focused = await look();
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name: "ñandú.cl", exact: true })).toBeFocused();
+      const plain = await look();
+      expect(focused[0] !== plain[0] || !/^(|rgba\(.*, 0\))$/.test(focused[1])).toBe(true);
     });
 
     test.describe(() => {
@@ -150,13 +155,13 @@ for (const template of TEMPLATES) {
     test("uses a local config.js and treats its values as text", async ({ page }) => {
       const warnings = [];
       page.on("console", (message) => message.type() === "warning" && warnings.push(message.text()));
-      const bad = '<img/src=x/onerror=alert(1)>.cl", "javascript:alert(1)", "https://ejemplo.cl/", "1.2.3.4", "xn--999999999.cl", "sinpunto';
+      const bad = '<img/src=x/onerror=alert(1)>.cl", "javascript:alert(1)", "https://ejemplo.cl/", "1.2.3.4", "xn--999999999.cl", "“ejemplo.cl”", "sinpunto';
       const localConfig = `window.LANDING_CONFIG = {\n  contactEmail: "${CONTACT}",\n  otherDomains: [\n    "${bad}", "example.com"\n  ]\n};`;
       await serve(page, template, { env: { CONTACT_EMAIL: "", WEB3FORMS_KEY: "" }, localConfig });
       await page.goto(URL_ES);
 
       expect(await names(page)).toEqual(["example.com"]);
-      expect(warnings).toHaveLength(6);
+      expect(warnings).toHaveLength(7);
       await expect(page.getByRole("button", { name: /^Enviar/ })).toBeVisible();
     });
   });
@@ -177,10 +182,14 @@ test("shows six domains of a long list, always the same, and none of the list go
 
   await page.goto("http://example.com/");
   expect(await names(page)).toEqual(MANY.slice(0, 6));
+  await page.unrouteAll();
+  await serve(page, "classic", { env: { OTHER_DOMAINS: MANY.map((name) => `www.${name} ${name}`).join(",") } });
+  await page.goto(`http://${MANY[5]}/`);
+  expect(await names(page)).toEqual([...MANY, ...MANY].slice(6, 12));
 });
 
 test("leaves out what is not a domain name, with a warning", () => {
-  const bad = ["https://ejemplo.cl/", "ejemplo.cl/ruta", "1.2.3.4", "sinpunto", "a..cl", "-a.cl", "a.cl-", "a@b.cl", '"><b>.cl', "$(id).cl", "a.c\\u0022"];
+  const bad = ["https://ejemplo.cl/", "ejemplo.cl/ruta", "1.2.3.4", "sinpunto", "a..cl", "-a.cl", "a.cl-", "a@b.cl", '"><b>.cl', "$(id).cl", "a.c\\u0022", "C:\\casa.cl", "a\\033[31m.cl", "“ejemplo.cl”", "a.cl–b.cl", "a.cl✅"];
   const site = build({ CONTACT_EMAIL: CONTACT, OTHER_DOMAINS: `${bad.join(" ")}\r\nejemplo.cl;ñandú.cl,\texample.com` });
 
   expect(site.status).toBe(0);
@@ -192,7 +201,10 @@ test("leaves out what is not a domain name, with a warning", () => {
 for (const [what, value, on] of [
   ["a list", '"example.com"', true],
   ["an array on several lines", '[\n    // "old.example",\n    "example.com"\n  ]', true],
+  ["a template literal", "`example.com`", true],
+  ["an empty first item", '["", "example.com"]', true],
   ["an empty text", '""', false],
+  ["an empty text in single quotes", "''", false],
   ["an empty array", "[]", false],
 ]) {
   test(`${on ? "adds" : "does not add"} the section for a local config.js with ${what}`, () => {

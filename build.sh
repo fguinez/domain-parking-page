@@ -72,14 +72,15 @@ add_more_domains() {
 domain_list() {
   printf '%s\n' "$1" | tr ',;\t\r ' '\n\n\n\n\n' | while IFS= read -r name; do
     [ -n "$name" ] || continue
-    ascii="$(printf '%s' "$name" | LC_ALL=C tr '\200-\377' '[x*]')"   # accented letters are valid in a name
+    # Letters outside ASCII are valid in a name; curly quotes, dashes, symbols and emoji (UTF-8 bytes C2, E2 and F0) are not.
+    ascii="$(printf '%s' "$name" | LC_ALL=C tr '\302\342\360' '!!!' | LC_ALL=C tr '\200-\377' '[x*]')"
     ok=''
     case "$ascii" in
       *[!A-Za-z0-9.-]*|.*|-*|*..*|*.-*|*-.*|*-) ;;
       *.*) case "${ascii##*.}" in [A-Za-z]*[A-Za-z0-9]) ok=1 ;; esac ;;
     esac
     if [ -n "$ok" ]; then printf '%s ' "$name"
-    else echo "Warning: OTHER_DOMAINS has \"${name}\", which is not a domain name like ejemplo.cl; ignoring it." >&2; fi
+    else printf 'Warning: OTHER_DOMAINS has "%s", which is not a domain name like ejemplo.cl; ignoring it.\n' "$name" >&2; fi
   done | sed -e 's/ $//'
 }
 
@@ -88,7 +89,12 @@ if [ -z "${CONTACT_EMAIL}" ] && [ -f config.js ]; then
   settings="$(sed -e 's/\/\*.*\*\///' -e '/\/\*/,/\*\//d' -e 's/^[[:space:]]*\/\/.*//' -e 's/[[:space:],]\/\/.*//' config.js)"
   key="contactEmail[\"']\{0,1\}[[:space:]]*:[[:space:]]*"
   page_email "$(printf '%s\n' "$settings" | sed -n -e "s/.*${key}\"\([^\"]*\)\".*/\1/p" -e "s/.*${key}'\([^']*\)'.*/\1/p" | head -n 1)"
-  if printf '%s' "$settings" | tr '\n' ' ' | grep -q "otherDomains[\"']\{0,1\}[[:space:]]*:[[:space:]\[]*[\"'][^\"']"; then add_more_domains; fi
+  # Any value that is not plainly empty adds the section, which hides itself when it has nothing to list.
+  others="$(printf '%s' "$settings" | tr '\r\n' '  ' | sed -n -e "s/.*otherDomains[\"']\{0,1\}[[:space:]]*:[[:space:]]*//p")"
+  case "$(printf '%s' "$others" | tr -d '[:space:]')" in
+    ''|'""'*|"''"*|'[]'*) ;;
+    *) add_more_domains ;;
+  esac
   echo "Built dist/ with template \"${TEMPLATE}\" and the local config.js"
   exit 0
 fi

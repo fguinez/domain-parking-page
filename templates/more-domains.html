@@ -10,9 +10,9 @@ document.addEventListener("DOMContentLoaded", function(){
 
   // Punycode form of a domain name, or "" when it is not one (a URL, an IP, a typo).
   function toAscii(name){
-    if (/[\/:@?#\\%]/.test(name)) return "";
+    if (!/^[\p{L}\p{M}\p{N}.-]+$/u.test(name)) return "";
     var host;
-    try { host = new URL("http://" + name).hostname; } catch (e) { return ""; }
+    try { host = new URL("http://" + name).hostname.replace(/^www\.(?=.+\.)/, ""); } catch (e) { return ""; }
     // Some browsers accept an xn-- label that decodes to nothing.
     if (host.split(".").some(function(label){ return label.slice(0, 4) === "xn--" && !punyDecode(label.slice(4)); })) return "";
     return /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])$/.test(host) ? host : "";
