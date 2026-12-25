@@ -672,6 +672,7 @@
     $(".js-escrow").innerHTML = d.escrow();
     try{ localStorage.setItem("landing_lang", l); }catch(e){}
     applyDomain();
+    renderFail();
   }
 
   function setTheme(mode){
@@ -693,40 +694,47 @@
   });
 
   var form = $("#offerForm"), msg = $("#formMsg"), submitBtn = form.querySelector('button[type="submit"]');
+  var failed = false;   // hay un error de envío a la vista
+  function failHref(){
+    return mailtoHref({
+      name: $("#f-name").value.trim(), email: $("#f-email").value.trim(),
+      amount: $("#f-amount").value.trim(), message: $("#f-msg").value.trim()
+    });
+  }
+  function renderFail(){
+    if(!failed) return;
+    var t = I18N[lang], a = document.createElement("a");
+    a.href = failHref(); a.textContent = CFG.contactEmail;
+    msg.className = "form-msg err";
+    msg.textContent = t.f_err;
+    msg.appendChild(a);
+    msg.appendChild(document.createTextNode(t.f_err_end));
+  }
+  // Si corrige la oferta tras el error, solo cambia el enlace: así el lector de pantalla no repite el aviso.
+  form.addEventListener("input", function(){ if(failed) msg.querySelector("a").href = failHref(); });
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
     var t = I18N[lang];
     if(form.querySelector('input[name="botcheck"]').value){ return; }
     if(!form.checkValidity()){ form.reportValidity(); return; }
-    msg.className = "form-msg"; msg.textContent = "";
-    submitBtn.disabled = true; var label = submitBtn.textContent; submitBtn.textContent = t.f_sending;
+    failed = false; msg.className = "form-msg"; msg.textContent = "";
+    submitBtn.disabled = true; submitBtn.textContent = t.f_sending;
 
     var endpoint = "https://api.web3forms.com/submit";
     var data = new FormData(form);
-    var offer = {
-      name: $("#f-name").value.trim(), email: $("#f-email").value.trim(),
-      amount: $("#f-amount").value.trim(), message: $("#f-msg").value.trim()
-    };
     data.append("access_key", CFG.web3formsKey);
     fetch(endpoint, { method:"POST", body:data, headers:{ "Accept":"application/json" } })
       .then(function(r){
         if(!r.ok) throw new Error("status " + r.status);
-        return r.json().catch(function(){ return {}; });
+        return r.json();
       })
       .then(function(j){
         // Web3Forms puede rechazar la oferta con un 200 y {"success": false}.
-        if(j && j.success === false) throw new Error("rejected");
+        if(!j || j.success !== true) throw new Error("rejected");
         form.reset(); applyDomain(); msg.className="form-msg ok"; msg.textContent=DYN[lang].ok();
       })
-      .catch(function(){
-        var tx = I18N[lang], a = document.createElement("a");
-        a.href = mailtoHref(offer); a.textContent = CFG.contactEmail;
-        msg.className = "form-msg err";
-        msg.textContent = tx.f_err;
-        msg.appendChild(a);
-        msg.appendChild(document.createTextNode(tx.f_err_end));
-      })
-      .then(function(){ submitBtn.disabled=false; submitBtn.textContent=label; });
+      .catch(function(){ failed = true; renderFail(); })
+      .then(function(){ submitBtn.disabled=false; submitBtn.textContent=I18N[lang].f_submit; });
   });
 
   var initLang; try{ initLang = localStorage.getItem("landing_lang"); }catch(e){}
