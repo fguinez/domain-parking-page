@@ -3,21 +3,25 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { ROOT, TEMPLATES, build, parseConfig } from "./site.mjs";
 
-const source = (name) => readFileSync(join(ROOT, "templates", name, "index.html"), "utf8");
+const PLACEHOLDER = "tu-correo@ejemplo.com";
+/** The template as build.sh must publish it: the email replaced inside <noscript> and nowhere else. */
+const published = (name, email) =>
+  readFileSync(join(ROOT, "templates", name, "index.html"), "utf8").replace(/<noscript>[^]*?<\/noscript>/g, (block) => block.replaceAll(PLACEHOLDER, email));
 
 for (const name of TEMPLATES) {
   test(`TEMPLATE=${name} publishes that template`, () => {
     const site = build({ TEMPLATE: name, CONTACT_EMAIL: "a@example.com" });
 
     expect(site.status).toBe(0);
-    expect(site.html).toBe(source(name));
+    expect(site.html).toBe(published(name, "a@example.com"));
+    expect(site.html).toContain('<a href="mailto:a@example.com">');
   });
 }
 
 test("defaults to classic and leaves every optional field empty", () => {
   const site = build({ CONTACT_EMAIL: "a@example.com" });
 
-  expect(site.html).toBe(source("classic"));
+  expect(site.html).toBe(published("classic", "a@example.com"));
   expect(parseConfig(site.configJs)).toEqual({
     contactEmail: "a@example.com",
     web3formsKey: "",
@@ -72,6 +76,34 @@ test("ignores a number that is not whole, with a warning", () => {
   expect(site.stderr).toContain('MIN_OFFER="-5"');
 });
 
+test("escapes the contact email in the page", () => {
+  const site = build({ CONTACT_EMAIL: 'a&b|c\\d"<x>@example.com' });
+
+  expect(site.html).toContain('<a href="mailto:a&amp;b|c\\d&quot;&lt;x&gt;@example.com">');
+});
+
+for (const [style, localConfig] of [
+  ["on one line", 'window.LANDING_CONFIG = { contactEmail: "local@example.com" };'],
+  ["with single quotes", "window.LANDING_CONFIG = {\n  ownerName: 'Ana', contactEmail: 'local@example.com',\n};"],
+  ["with a quoted key", 'window.LANDING_CONFIG = {\n  // contactEmail: "old@example.com",\n  "contactEmail" : "local@example.com"\n};'],
+]) {
+  test(`reads the contact email from a config.js ${style}`, () => {
+    const site = build({}, { localConfig });
+
+    expect(site.html).toBe(published("classic", "local@example.com"));
+    expect(site.stderr).toBe("");
+  });
+}
+
+test("warns when the page is left without a contact email", () => {
+  for (const options of [{}, { localConfig: "window.LANDING_CONFIG = {};" }]) {
+    const site = build({}, options);
+
+    expect(site.status).toBe(0);
+    expect(site.stderr).toContain("Warning: no contact email");
+  }
+});
+
 test("rejects an unknown template and lists the available ones", () => {
   const site = build({ TEMPLATE: "nope", CONTACT_EMAIL: "a@example.com" });
 
@@ -81,8 +113,10 @@ test("rejects an unknown template and lists the available ones", () => {
 });
 
 test("uses the local config.js only when CONTACT_EMAIL is unset", () => {
-  const localConfig = 'window.LANDING_CONFIG = { contactEmail: "local@example.com" };\n';
+  const localConfig = 'window.LANDING_CONFIG = {\n  contactEmail: "local@example.com",\n};\n';
 
-  expect(build({}, { localConfig }).configJs).toBe(localConfig);
+  const local = build({}, { localConfig });
+  expect(local.configJs).toBe(localConfig);
+  expect(local.html).toBe(published("classic", "local@example.com"));
   expect(parseConfig(build({ CONTACT_EMAIL: "a@example.com" }, { localConfig }).configJs).contactEmail).toBe("a@example.com");
 });

@@ -42,8 +42,12 @@ Every template also must:
   a word chosen by the buyer in the domain's public DNS (linked through dns.google).
 - Offer a protected purchase through Escrow.com
   (<https://www.escrow.com/domains/how-it-works>) without mentioning fees, limits or timeframes.
-- Never confirm an offer that failed: a network or HTTP error, or a 200 with
-  `"success": false`, shows an error with a `mailto` that already carries the offer.
+- Confirm an offer only when Web3Forms answers `"success": true`. Anything else shows an error
+  with a `mailto` that already carries the offer. After 15 seconds without a reply, stop waiting
+  and say that the offer may not have arrived, not that it wasn't sent.
+- Work without JavaScript: hide the form and the buttons, declare it `method="post"` so typed data never reaches
+  the URL, and show a `<noscript>` with `tu-correo@ejemplo.com`, which `build.sh` replaces with
+  the contact email. Keep each `<noscript>` and `</noscript>` tag on its own line.
 - Have no serious or critical axe violations (colour contrast included) in either theme.
 - Never show a city or any other location of the owner.
 - Never use the em dash character.

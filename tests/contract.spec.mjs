@@ -17,6 +17,8 @@ const FAILURES = [
   ["a 200 with success: false", REJECTED],
   ["a 500", { status: 500, contentType: "text/html", body: "<h1>Server error</h1>" }],
   ["a network failure", "abort"],
+  ["a 200 from a Wi-Fi portal", { status: 200, contentType: "text/html", body: "<h1>Sign in</h1>" }],
+  ["a 200 without success", { status: 200, json: {} }],
 ];
 
 const languageButton = (page, code) => page.getByRole("button", { name: code === "en" ? /^(EN|In English|English)$/ : /^(ES|En español|Español)$/ });
@@ -37,6 +39,16 @@ async function visibleMailtos(page) {
     const url = new URL(href);
     return { to: decodeURIComponent(url.pathname), body: url.searchParams.get("body") ?? "" };
   });
+}
+
+/** Runs in the page: the request goes out and headers arrive, but the body only ends when the request is aborted. */
+function stallResponseBodies() {
+  const send = window.fetch;
+  window.fetch = async (url, init) => {
+    await send(url, { ...init, signal: undefined });
+    const start = (body) => init.signal.addEventListener("abort", () => body.error(init.signal.reason));
+    return new Response(new ReadableStream({ start }), { status: 200 });
+  };
 }
 
 /** Whether the page paints light text on a dark ground. */
@@ -182,6 +194,43 @@ for (const template of TEMPLATES) {
       });
     }
 
+    for (const stall of ["reply", "body"]) test(`stops waiting for a ${stall} that never ends and does not claim the offer was not sent`, async ({ page }) => {
+      await page.clock.install();
+      const seen = await serve(page, template, { web3forms: stall === "reply" ? "hang" : undefined });
+      if (stall === "body") await page.addInitScript(stallResponseBodies);
+      await page.goto(URL_ES);
+      await sendOffer(page);
+      await expect.poll(() => seen.offers.length).toBe(1);
+      await page.clock.runFor(14_000);
+      await expect(page.getByRole("button", { name: /^Enviando/ })).toBeVisible();
+      await page.clock.runFor(2_000);
+
+      await expect(page.getByRole("button", { name: SUBMIT })).toBeEnabled();
+      await expect(page.locator("main")).toContainText(/no sé si tu oferta me llegó|puede no haber llegado/i);
+      await expect(page.locator("main")).not.toContainText(/no (se )?pud[eo]|no alcanzó/i);
+      expect(await visibleMailtos(page)).toContainEqual({ to: CONTACT, body: expect.stringContaining("750") });
+      await expectAccessible(page);
+      await languageButton(page, "en").click();
+      await expect(page.locator("main")).toContainText(/may not have arrived|can’t tell whether your offer reached me/i);
+      await expect(page.locator("main")).not.toContainText(/oferta/i);
+      expect(await visibleMailtos(page)).toContainEqual({ to: CONTACT, body: expect.stringMatching(/^(Hi|Hello)\b[^]*\b750\b/) });
+    });
+
+    test.describe(() => {
+      test.use({ javaScriptEnabled: false });
+      test("offers a contact and no form without JavaScript", async ({ page }) => {
+        await serve(page, template);
+        await page.goto(URL_ES);
+
+        await expect(page.locator("form")).toBeHidden();
+        await expect(page.locator("form")).toHaveAttribute("method", "post");
+        await expect(page.locator(`a[href="mailto:${CONTACT}"]:visible`)).toHaveCount(2);
+        await expect(page.getByText("tu-correo@ejemplo.com").filter({ visible: true })).toHaveCount(0);
+        await expect(page.locator('a[href="#"]:visible')).toHaveCount(0);
+        await expect(page.locator("button:visible")).toHaveCount(0);
+      });
+    });
+
     test("reads anonymously and promises no date without the optional fields", async ({ page }) => {
       for (const REPLY_BUSINESS_DAYS of ["", "0"]) {
         await serve(page, template, { env: { REPLY_BUSINESS_DAYS } });
@@ -257,14 +306,6 @@ for (const [locale, body] of [
     });
   });
 }
-
-test("classic does not confirm a 200 that Web3Forms did not send", async ({ page }) => {
-  await serve(page, "classic", { web3forms: { status: 200, contentType: "text/html", body: "<h1>Sign in to the Wi-Fi</h1>" } });
-  await page.goto(URL_ES);
-  await sendOffer(page);
-
-  await expect(page.locator("#formMsg.err")).toBeVisible();
-});
 
 test("classic keeps the error in step with the language and the edited offer", async ({ page }) => {
   await serve(page, "classic", { web3forms: REJECTED });

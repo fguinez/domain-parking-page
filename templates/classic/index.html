@@ -222,6 +222,9 @@
   }
   :focus-visible{outline:2px solid var(--ink); outline-offset:2px; border-radius:4px}
 </style>
+<noscript>
+<style>#offerForm, .direct, .cta .js-mailto, .controls{display:none !important}</style>
+</noscript>
 </head>
 <body>
 
@@ -306,7 +309,13 @@
       <p class="direct"><span data-i18n="or_email">o escribe a</span> <a class="js-mailto" href="#"><span class="js-email">correo</span></a></p>
     </div>
 
-    <form id="offerForm" novalidate>
+    <noscript>
+      <div>
+        <p class="lede">Sin JavaScript, esta página no puede mostrar el nombre del dominio ni enviar el formulario. Para hacer una oferta, escríbeme a <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> e indica qué dominio te interesa.</p>
+        <p class="lede" lang="en">Without JavaScript, this page can’t show the domain’s name or send the form. To make an offer, email me at <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> and say which domain you want.</p>
+      </div>
+    </noscript>
+    <form id="offerForm" method="post" novalidate>
       <div class="field">
         <label for="f-name" data-i18n="l_name">Nombre</label>
         <input id="f-name" name="name" type="text" autocomplete="name" required data-i18n-ph="ph_name" placeholder="Tu nombre o empresa" />
@@ -594,6 +603,7 @@
       ph_name:"Tu nombre o empresa", ph_email:"tucorreo@ejemplo.com", ph_amount:"Ej: 500", ph_msg:"Para qué proyecto lo quieres, plazos, etc.",
       f_submit:"Enviar oferta", f_sending:"Enviando…",
       f_err:"No se pudo enviar. Escribe directo a ", f_err_end:"; el correo ya lleva tu oferta.",
+      f_late:"No hubo respuesta y tu oferta puede no haber llegado. Por si acaso, escribe directo a ",
       footer:"Página de venta independiente · venta privada",
       repo:"Plantilla disponible en GitHub",
       mail_subject:"Oferta por "+DOMAIN,
@@ -616,6 +626,7 @@
       ph_name:"Your name or company", ph_email:"you@example.com", ph_amount:"e.g. 500", ph_msg:"What project it's for, timeline, etc.",
       f_submit:"Send offer", f_sending:"Sending…",
       f_err:"Couldn't send. Email directly at ", f_err_end:"; the message already includes your offer.",
+      f_late:"No reply came back, so your offer may not have arrived. To be safe, email directly at ",
       footer:"Independent sale page · private sale",
       repo:"Template available on GitHub",
       mail_subject:"Offer for "+DOMAIN,
@@ -694,7 +705,7 @@
   });
 
   var form = $("#offerForm"), msg = $("#formMsg"), submitBtn = form.querySelector('button[type="submit"]');
-  var failed = false;   // hay un error de envío a la vista
+  var failed = "";   // error a la vista: "f_err", o "f_late" si no hubo respuesta a tiempo
   function failHref(){
     return mailtoHref({
       name: $("#f-name").value.trim(), email: $("#f-email").value.trim(),
@@ -706,7 +717,7 @@
     var t = I18N[lang], a = document.createElement("a");
     a.href = failHref(); a.textContent = CFG.contactEmail;
     msg.className = "form-msg err";
-    msg.textContent = t.f_err;
+    msg.textContent = t[failed];
     msg.appendChild(a);
     msg.appendChild(document.createTextNode(t.f_err_end));
   }
@@ -717,13 +728,15 @@
     var t = I18N[lang];
     if(form.querySelector('input[name="botcheck"]').value){ return; }
     if(!form.checkValidity()){ form.reportValidity(); return; }
-    failed = false; msg.className = "form-msg"; msg.textContent = "";
+    failed = ""; msg.className = "form-msg"; msg.textContent = "";
     submitBtn.disabled = true; submitBtn.textContent = t.f_sending;
 
     var endpoint = "https://api.web3forms.com/submit";
     var data = new FormData(form);
     data.append("access_key", CFG.web3formsKey);
-    fetch(endpoint, { method:"POST", body:data, headers:{ "Accept":"application/json" } })
+    // Sin respuesta en 15 s se corta la espera; la oferta puede haber llegado igual.
+    var ctl = new AbortController(), timer = setTimeout(function(){ ctl.abort(); }, 15000);
+    fetch(endpoint, { method:"POST", body:data, headers:{ "Accept":"application/json" }, signal:ctl.signal })
       .then(function(r){
         if(!r.ok) throw new Error("status " + r.status);
         return r.json();
@@ -733,8 +746,8 @@
         if(!j || j.success !== true) throw new Error("rejected");
         form.reset(); applyDomain(); msg.className="form-msg ok"; msg.textContent=DYN[lang].ok();
       })
-      .catch(function(){ failed = true; renderFail(); })
-      .then(function(){ submitBtn.disabled=false; submitBtn.textContent=I18N[lang].f_submit; });
+      .catch(function(){ failed = ctl.signal.aborted ? "f_late" : "f_err"; renderFail(); })
+      .then(function(){ clearTimeout(timer); submitBtn.disabled=false; submitBtn.textContent=I18N[lang].f_submit; });
   });
 
   var initLang; try{ initLang = localStorage.getItem("landing_lang"); }catch(e){}

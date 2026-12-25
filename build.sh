@@ -34,11 +34,25 @@ rm -rf dist
 mkdir -p dist
 cp "$SRC" dist/index.html
 
+# Write the contact email into the <noscript> blocks: without JavaScript, config.js never runs.
+noscript_email() {
+  if [ -z "$1" ]; then
+    echo "Warning: no contact email found; visitors without JavaScript will see tu-correo@ejemplo.com." >&2
+    return 0
+  fi
+  email="$(printf '%s' "$1" | tr -d '\r\n' | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g' -e 's/[\\&|]/\\&/g')"
+  sed "/<noscript>/,/<\/noscript>/s|tu-correo@ejemplo\.com|${email}|g" "$SRC" > dist/index.html
+}
+
 if [ -z "${CONTACT_EMAIL}" ] && [ -f config.js ]; then
   cp config.js dist/config.js
+  key="contactEmail[\"']\{0,1\}[[:space:]]*:[[:space:]]*"
+  noscript_email "$(sed -n -e '/^[[:space:]]*\/\//d' -e "s/.*${key}\"\([^\"]*\)\".*/\1/p" -e "s/.*${key}'\([^']*\)'.*/\1/p" config.js | head -n 1)"
   echo "Built dist/ with template \"${TEMPLATE}\" and the local config.js"
   exit 0
 fi
+
+noscript_email "${CONTACT_EMAIL}"
 
 cat > dist/config.js <<EOF
 // Generated at build time from Cloudflare build variables; never committed.

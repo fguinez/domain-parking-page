@@ -240,6 +240,9 @@
     .strip:hover{transform:rotate(var(--r,0deg))}
   }
 </style>
+<noscript>
+<style>#offerForm, .strip-hint, .strips, .langs, .theme{display:none !important}</style>
+</noscript>
 </head>
 <body>
 
@@ -266,6 +269,12 @@
       </div>
       <p class="lede js-lede">Puedes hacer una oferta para comprar tudominio.cl. Dependiendo de la oferta, te respondo con un sí, un no o una contraoferta en unos días.</p>
 
+      <noscript>
+        <div>
+          <p class="lede">Sin JavaScript, esta página no puede mostrar el nombre del dominio ni enviar el formulario. Para hacer una oferta, escríbeme a <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> e indica qué dominio te interesa.</p>
+          <p class="lede" lang="en">Without JavaScript, this page can’t show the domain’s name or send the form. To make an offer, email me at <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> and say which domain you want.</p>
+        </div>
+      </noscript>
       <form id="offerForm" method="post" novalidate>
         <div class="js-fields">
           <div class="fields">
@@ -451,6 +460,7 @@
       done_hand: "Got it!", done_text: function(e){ return "I’ll reply to " + e + (REPLY ? " within " + daysEn(REPLY) : " in a few days") + "."; },
       again: "Make another offer",
       err_a: "It didn’t go through from here. Email me at ", err_b: "; the message already includes your offer.",
+      err_late: "No reply came back, so I can’t tell whether your offer reached me. To be safe, email me at ",
       v_email_empty: "Your email is missing. I need it to reply.", v_email_bad: "That email looks incomplete.",
       v_amount_empty: "The amount is missing. A rough figure is fine.",
       v_amount_bad: "Just the number is enough, for example 1500.",
@@ -498,6 +508,7 @@
       done_hand: "¡Recibida!", done_text: function(e){ return (REPLY ? "Te contesto a " + e + " en " + daysEs(REPLY) : "En unos días te contesto a " + e) + "."; },
       again: "Hacer otra oferta",
       err_a: "No se pudo enviar desde aquí. Escríbeme a ", err_b: "; el correo ya va con tu oferta.",
+      err_late: "No hubo respuesta y no sé si tu oferta me llegó. Por si acaso, escríbeme a ",
       v_email_empty: "Falta tu correo. Lo necesito para responderte.", v_email_bad: "Ese correo parece incompleto.",
       v_amount_empty: "Falta el monto. Una cifra aproximada sirve.",
       v_amount_bad: "Basta con el número, por ejemplo 1500.",
@@ -773,6 +784,7 @@
     try { localStorage.setItem("landing_lang", lang); } catch (e) {}
     clearErrors();
     render();
+    renderFail();
     syncTheme();
   }
 
@@ -796,7 +808,7 @@
   $$(".langs button").forEach(function(b){ b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); }); });
 
   // ---------- oferta ----------
-  var form = $("#offerForm"), msg = $(".js-msg"), sendBtn = form.querySelector(".send");
+  var form = $("#offerForm"), msg = $(".js-msg"), sendBtn = form.querySelector(".send"), failed = null;
   var emailIn = $("#f-email"), amountIn = $("#f-amount");
   // "1500", "1.500", "1,500.50" o "1500,5" (con o sin US$); null si está vacío, NaN si no se entiende.
   function parseAmount(v){
@@ -833,18 +845,28 @@
     if (bad) bad.focus();
     return !bad;
   }
+  function renderFail(){
+    msg.textContent = "";
+    if (!failed) return;
+    msg.appendChild(document.createTextNode(failed.late ? T.err_late : T.err_a));
+    var a = document.createElement("a"); a.href = mailtoHref(money(failed.amount), failed.note); a.textContent = EMAIL; a.setAttribute("translate", "no");
+    msg.appendChild(a);
+    msg.appendChild(document.createTextNode(T.err_b));
+  }
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
     if (form.querySelector('input[name="botcheck"]').value) return;
     if (!validate()) return;
-    msg.textContent = "";
+    failed = null; renderFail();
     var who = emailIn.value.trim(), amount = String(parseAmount(amountIn.value)), note = $("#f-msg").value.trim();
     var data = new FormData(form);
     data.set("offer_usd", amount);
     data.append("access_key", CFG.web3formsKey);
     sendBtn.disabled = true; sendBtn.setAttribute("aria-busy", "true"); sendBtn.textContent = T.sending;
-    fetch("https://api.web3forms.com/submit", { method: "POST", body: data, headers: { "Accept": "application/json" } })
-      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || j.success === false) throw new Error("rejected"); }); })
+    // Sin respuesta en 15 s se corta la espera; la oferta puede haber llegado igual.
+    var ctl = new AbortController(), timer = setTimeout(function(){ ctl.abort(); }, 15000);
+    fetch("https://api.web3forms.com/submit", { method: "POST", body: data, headers: { "Accept": "application/json" }, signal: ctl.signal })
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok || !j || j.success !== true) throw new Error("rejected"); }); })
       .then(function(){
         form.reset();
         form.querySelector('input[name="domain"]').value = DOMAIN;
@@ -856,14 +878,10 @@
         done.focus();
       })
       .catch(function(){
-        var shown = money(Number(amount));
-        msg.textContent = "";
-        msg.appendChild(document.createTextNode(T.err_a));
-        var a = document.createElement("a"); a.href = mailtoHref(shown, note); a.textContent = EMAIL; a.setAttribute("translate", "no");
-        msg.appendChild(a);
-        msg.appendChild(document.createTextNode(T.err_b));
+        failed = { late: ctl.signal.aborted, amount: Number(amount), note: note };
+        renderFail();
       })
-      .then(function(){ sendBtn.disabled = false; sendBtn.removeAttribute("aria-busy"); sendBtn.textContent = T.send; });
+      .then(function(){ clearTimeout(timer); sendBtn.disabled = false; sendBtn.removeAttribute("aria-busy"); sendBtn.textContent = T.send; });
   });
   $(".js-again").addEventListener("click", function(){
     $(".js-done").hidden = true; $(".js-fields").hidden = false; msg.textContent = ""; emailIn.focus();

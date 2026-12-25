@@ -37,7 +37,7 @@ export function parseConfig(configJs) {
 
 /**
  * Serves a build on any hostname and mocks everything else, so no request leaves the machine.
- * `web3forms` answers the form: a Playwright fulfill object, or "abort" for a network failure.
+ * `web3forms` answers the form: a Playwright fulfill object, "abort" for a network failure or "hang" for no reply.
  */
 export async function serve(page, template, { env = {}, web3forms = { json: { success: true } } } = {}) {
   const site = build({ TEMPLATE: template, CONTACT_EMAIL: CONTACT, WEB3FORMS_KEY: "test-key", ...env });
@@ -49,6 +49,7 @@ export async function serve(page, template, { env = {}, web3forms = { json: { su
     if (request.url() === WEB3FORMS) {
       seen.offers.push(request.postData() ?? "");
       if (web3forms === "abort") return route.abort();
+      if (web3forms === "hang") return;
       return route.fulfill({ headers: { "access-control-allow-origin": "*" }, ...web3forms });
     }
     if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
