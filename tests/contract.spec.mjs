@@ -455,3 +455,15 @@ test("classic promises a current date to a second offer sent the next day", asyn
 
   await expect(page.locator("#formMsg.ok")).toContainText(/jueves\s12/);
 });
+
+test("classic keeps the promised date on screen when the visitor returns to the tab the next day", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-09T15:00:00Z"));
+  await serve(page, "classic", { env: { REPLY_BUSINESS_DAYS: "2" } });
+  await page.goto(URL_ES);
+  await sendOffer(page);
+  await expect(page.locator("#formMsg.ok")).toContainText(/miércoles\s11/);
+  await page.clock.setFixedTime(new Date("2026-11-10T15:00:00Z"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+  await expect(page.locator("#formMsg.ok")).toContainText(/miércoles\s11/);
+});
