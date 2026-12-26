@@ -209,6 +209,7 @@ test("leaves out what is not a domain name, with a warning", () => {
 
 for (const [what, value, on] of [
   ["a list", '"example.com"', true],
+  ["a glob in the comment after it", '"example.com" // see templates/*/index.html', true],
   ["an array on several lines", '[\n    // "old.example",\n    "example.com"\n  ]', true],
   ["a template literal", "`example.com`", true],
   ["an empty first item", '["", "example.com"]', true],

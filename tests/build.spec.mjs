@@ -92,6 +92,7 @@ for (const [style, localConfig] of [
   ["with single quotes", "window.LANDING_CONFIG = {\n  ownerName: 'Ana', contactEmail: 'local@example.com',\n};"],
   ["with old addresses in comments", '/* contactEmail: "a@old.example" */\n/*\n contactEmail: "b@old.example"\n*/\nwindow.LANDING_CONFIG = {\n  contactEmail: "local@example.com", // was contactEmail: "c@old.example"\n};'],
   ["with a glob in a comment", 'window.LANDING_CONFIG = {\n  // see templates/*/index.html\n  contactEmail: "local@example.com"\n};'],
+  ["with a glob in a comment after a value", 'window.LANDING_CONFIG = {\n  ownerName: "", // see templates/*/index.html\n  contactEmail: "local@example.com"\n};'],
   ["between two block comments", 'window.LANDING_CONFIG = { /** mine */ contactEmail: "local@example.com", /* unset */ ownerName: "" };'],
   ["with a quoted key", 'window.LANDING_CONFIG = {\n  // contactEmail: "old@example.com",\n  "contactEmail" : "local@example.com"\n};'],
 ]) {
