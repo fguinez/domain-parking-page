@@ -61,7 +61,7 @@ page_email() {
 if [ -z "${CONTACT_EMAIL}" ] && [ -f config.js ]; then
   cp config.js dist/config.js
   key="contactEmail[\"']\{0,1\}[[:space:]]*:[[:space:]]*"
-  page_email "$(sed -e 's/\/\*.*\*\///' -e '/\/\*/,/\*\//d' -e 's/^[[:space:]]*\/\/.*//' -e 's/[[:space:],]\/\/.*//' config.js | sed -n -e "s/.*${key}\"\([^\"]*\)\".*/\1/p" -e "s/.*${key}'\([^']*\)'.*/\1/p" | head -n 1)"
+  page_email "$(sed -e 's/^[[:space:]]*\/\/.*//' -e 's/\/\*[^*]*\*\**\([^/*][^*]*\*\**\)*\///g' -e '/\/\*/,/\*\//d' -e 's/[[:space:],]\/\/.*//' config.js | sed -n -e "s/.*${key}\"\([^\"]*\)\".*/\1/p" -e "s/.*${key}'\([^']*\)'.*/\1/p" | head -n 1)"
   echo "Built dist/ with template \"${TEMPLATE}\" and the local config.js"
   exit 0
 fi
