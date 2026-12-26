@@ -182,6 +182,10 @@
     .send:active{transform:none}
   }
 </style>
+<style>
+  .js .nojs, html:not(.js) #offerForm, html:not(.js) .ps, html:not(.js) .bar button, .no-email .ps:not(.proof){display:none !important}
+</style>
+<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
 
@@ -200,11 +204,15 @@
     <p class="js-intro">No estoy usando este dominio y prefiero que lo aproveche alguien que sí, así que lo vendo.</p>
     <p data-i18n="ask">No tengo un precio fijo. Si te interesa, dime cuánto ofreces y, dependiendo de la oferta, te respondo con un sí, un no o una contraoferta:</p>
 
-    <form id="offerForm" novalidate>
+    <div class="nojs">
+      <p>Sin JavaScript, esta página no puede mostrar el nombre del dominio ni enviar el formulario. Para hacer una oferta, escríbeme a <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> e indica qué dominio te interesa.</p>
+      <p lang="en">Without JavaScript, this page can’t show the domain’s name or send the form. To make an offer, email me at <a href="mailto:tu-correo@ejemplo.com">tu-correo@ejemplo.com</a> and say which domain you want.</p>
+    </div>
+    <form id="offerForm" method="post" novalidate>
       <p class="fill">
-        <span class="pair"><label for="f-name" data-i18n="l_name">Me llamo</label> <span class="blank"><input id="f-name" name="name" type="text" autocomplete="name" data-i18n-ph="ph_name" placeholder="tu nombre" /></span></span>,
-        <span class="pair"><label for="f-email" data-i18n="l_email">mi correo es</label> <span class="blank"><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="err-email" data-i18n-ph="ph_email" placeholder="tu@correo.cl" /></span></span>
-        <span class="pair"><label for="f-amount" data-i18n="l_amount">y ofrezco US$</label> <span class="blank"><input id="f-amount" name="offer_usd" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="err-amount" data-i18n-ph="ph_amount" placeholder="monto" /></span></span>
+        <span class="pair"><label for="f-name" data-i18n="l_name">Me llamo</label> <span class="blank"><input id="f-name" name="name" type="text" maxlength="100" autocomplete="name" data-i18n-ph="ph_name" placeholder="tu nombre" /></span></span>,
+        <span class="pair"><label for="f-email" data-i18n="l_email">mi correo es</label> <span class="blank"><input id="f-email" name="email" type="email" maxlength="254" autocomplete="email" required aria-describedby="err-email" data-i18n-ph="ph_email" placeholder="tu@correo.cl" /></span></span>
+        <span class="pair"><label for="f-amount" data-i18n="l_amount">y ofrezco US$</label> <span class="blank"><input id="f-amount" name="offer_usd" type="text" maxlength="30" inputmode="numeric" autocomplete="off" required aria-describedby="err-amount" data-i18n-ph="ph_amount" placeholder="monto" /></span></span>
         <span class="whole"><span data-i18n="l_for">por</span>&nbsp;<span class="js-domain" translate="no">tudominio.cl</span>.</span>
       </p>
       <p class="err" id="err-email" hidden></p>
@@ -229,7 +237,7 @@
     <p class="closing js-closing">Saludos.</p>
     <p class="sign"><img class="sig" alt="" hidden /><span class="owner js-owner"></span></p>
 
-    <p class="ps"><span data-i18n="ps">P.&nbsp;D.: Si prefieres escribirme directo, mi correo es</span> <a class="js-mailto" href="#"><span class="js-email">tu-correo@ejemplo.com</span></a>.</p>
+    <p class="ps"><span data-i18n="ps">P.&nbsp;D.: Si prefieres escribirme directo, mi correo es</span> <a class="js-mailto" href="#"><span class="js-email">correo</span></a>.</p>
     <p class="ps proof js-proof" hidden></p>
   </article>
 </main>
@@ -251,6 +259,11 @@
     signatureUrl: "",
     ownerTimeZone: "America/Santiago"
   }, window.LANDING_CONFIG || {});
+  // Without an email of your own none is shown: the placeholder is someone else's. Without a key, Web3Forms is not called.
+  CFG.contactEmail = String(CFG.contactEmail || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CFG.contactEmail) || /^tu-correo@ejemplo\.com$/i.test(CFG.contactEmail)) CFG.contactEmail = "";
+  if (!CFG.contactEmail) document.documentElement.classList.add("no-email");
+  CFG.web3formsKey = String(CFG.web3formsKey || "").trim().replace(/^YOUR_ACCESS_KEY$/, "");
   var OWNER = String(CFG.ownerName || "").trim();
   var REPLY_DAYS = Math.min(365, Math.floor(Number(CFG.replyBusinessDays)) || 0);   // missing, 0, null or junk: no reply-time promise
   if (REPLY_DAYS < 1) REPLY_DAYS = 0;
@@ -368,6 +381,10 @@
       ok_named:"Listo, {visitor}. Me llegó tu oferta de US$" + NB + "{amount} por {domain} y en unos días te escribo a {email}.",
       ok_anon:"Listo. Me llegó tu oferta de US$" + NB + "{amount} por {domain} y en unos días te escribo a {email}.",
       fail:"Tu oferta no alcanzó a llegarme por aquí. Mándamela por correo, ya te la dejé escrita: ",
+      late:"No tuve respuesta y no sé si tu oferta me llegó. Por si acaso, mándamela por correo, ya te la dejé escrita: ",
+      fail_only:"Tu oferta no alcanzó a llegarme por aquí. Vuelve a intentarlo más tarde.",
+      late_only:"No tuve respuesta y no sé si tu oferta me llegó. Vuelve a intentarlo más tarde.",
+      mail_cut:"[El mensaje era muy largo para este correo: pega aquí el resto.]",
       reply_line:"Si me escribes hoy, te contesto a más tardar el {reply}. ",
       deal_cl:"Si llegamos a un acuerdo, el traspaso se hace directo en NIC" + NB + "Chile. Desde Chile, lo más simple es pagar con una transferencia bancaria. Pero si prefieres no pagar antes de tener el dominio, podemos hacer una compra protegida con [[escrow|Escrow.com]]: le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.",
       deal_other:"Si llegamos a un acuerdo, el traspaso se hace a través del registrador. Lo más simple es pagar con una transferencia bancaria. Pero si prefieres no pagar antes de tener el dominio, podemos hacer una compra protegida con [[escrow|Escrow.com]]: le pagas a Escrow.com, no a mí, y yo recibo el dinero solo cuando el dominio ya está a tu nombre.",
@@ -414,6 +431,10 @@
       ok_named:"Thanks, {visitor}. Your offer of US$" + NB + "{amount} for {domain} reached me, and I’ll write to {email} in a few days.",
       ok_anon:"Thanks. Your offer of US$" + NB + "{amount} for {domain} reached me, and I’ll write to {email} in a few days.",
       fail:"Your offer didn’t get through this way. Send it by email instead; I’ve drafted it for you: ",
+      fail_only:"Your offer didn’t get through this way. Please try again later.",
+      late_only:"I got no response, so I can’t tell whether your offer reached me. Please try again later.",
+      mail_cut:"[The message was too long for this email: paste the rest here.]",
+      late:"I got no response, so I can’t tell whether your offer reached me. To be safe, send it by email; I’ve drafted it for you: ",
       reply_line:"If you write today, I’ll reply by {reply}. ",
       deal_cl:"If we agree, the transfer is done directly at NIC" + NB + "Chile, the .cl registry. From Chile, a bank transfer is the simplest way to pay. But if you’d rather not pay before you have the domain, we can make a protected purchase through [[escrow|Escrow.com]]: you pay Escrow.com, not me, and I’m paid only once the domain is in your name.",
       deal_other:"If we agree, the transfer goes through the registrar. A bank transfer is the simplest way to pay. But if you’d rather not pay before you have the domain, we can make a protected purchase through [[escrow|Escrow.com]]: you pay Escrow.com, not me, and I’m paid only once the domain is in your name.",
@@ -439,7 +460,7 @@
   var lang = "es";
   var form = $("#offerForm"), statusEl = $("#formStatus"), sentEl = $("#sent"), sendBtn = form.querySelector(".send");
   var errors = { email: "", amount: "" };   // i18n keys of the visible field errors
-  var outcome = null;                          // {kind: "sent" | "fail", data} so a language switch can re-render it
+  var outcome = null;                          // {kind: "sent" | "fail" | "late", data} so a language switch can re-render it
 
   function glue(s){ return lang === "es" ? s.replace(/(^|\s)([yaoeu]) /gi, "$1$2" + NB) : s; }
   function fill(s, v){ return s.replace(/\{(\w+)\}/g, function(m, k){ return v[k] != null ? v[k] : m; }); }
@@ -522,8 +543,8 @@
     } catch (e) {}
     return new Date();
   }
-  function replyDate(t){
-    var now = todayInOwnerZone(), d = addBusinessDays(now, REPLY_DAYS);
+  function replyDate(t, from){
+    var now = from || todayInOwnerZone(), d = addBusinessDays(now, REPLY_DAYS);
     var o = { weekday:"long", day:"numeric", month:"long" };
     if (d.getFullYear() !== now.getFullYear()) o.year = "numeric";
     var s = new Intl.DateTimeFormat(t.locale, o).format(d);
@@ -561,10 +582,21 @@
     return n > 0 ? new Intl.NumberFormat(I18N[lang].locale, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n) : String(v || "").trim();
   }
 
+  // Some mail apps cut long links: the message is shortened, with a notice.
+  function fitMail(href, message, notice){
+    var full = href(message), chars = Array.from(message), lo = 0, hi = chars.length;
+    if (full.length <= 2000) return full;
+    function cut(n){ return href(chars.slice(0, n).join("") + "…\n\n" + notice); }
+    while (lo < hi){ var mid = Math.ceil((lo + hi) / 2); if (cut(mid).length <= 2000) lo = mid; else hi = mid - 1; }
+    return cut(lo);
+  }
   function offerMailto(d){
-    var t = I18N[lang], v = { visitor: d.name, amount: d.amount, domain: DOMAIN };
+    return fitMail(function(message){ return draftMailto(d, message); }, d.message, I18N[lang].mail_cut);
+  }
+  function draftMailto(d, message){
+    var t = I18N[lang], v = { visitor: d.name, amount: amountText(d.amount), domain: DOMAIN };
     var lines = [t.mail_hello, "", fill(d.name ? t.mail_named : t.mail_anon, v)];
-    if (d.message) lines.push("", d.message);
+    if (message) lines.push("", message);
     lines.push("", t.mail_bye);
     return "mailto:" + CFG.contactEmail + "?subject=" + encodeURIComponent(fill(t.mail_subject, v)) +
            "&body=" + encodeURIComponent(lines.join("\n"));
@@ -616,10 +648,11 @@
     var d = outcome.data;
     if (outcome.kind === "sent"){
       compose(sentEl, t[(d.name ? "ok_named" : "ok_anon") + (REPLY_DAYS ? "_by" : "")],
-        { visitor: d.name.split(/\s+/)[0], amount: d.amount, domain: DOMAIN, email: d.email, reply: REPLY_DAYS ? replyDate(t) : null },
+        { visitor: d.name.split(/\s+/)[0], amount: amountText(d.amount), domain: DOMAIN, email: d.email, reply: REPLY_DAYS ? replyDate(t, outcome.day) : null },
         ["visitor", "amount", "email"], {});
     } else {
-      statusEl.appendChild(document.createTextNode(t.fail));
+      statusEl.appendChild(document.createTextNode(t[CFG.contactEmail ? outcome.kind : outcome.kind + "_only"]));
+      if (!CFG.contactEmail) return;
       var a = document.createElement("a");
       a.href = offerMailto(d); a.textContent = CFG.contactEmail;
       statusEl.appendChild(a);
@@ -647,6 +680,7 @@
 
     var proof = $(".js-proof");
     var first = KIND === "cl" ? (OWNER ? t.proof_cl_named : t.proof_cl_anon) : KIND === "g" ? t.proof_g : t.proof_cc;
+    if (!CFG.contactEmail) first = first.replace(/^P\.\s?P\./, "P.");   // the first postscript is hidden
     compose(proof, first + (KIND === "cl" && !OWNER ? t.proof_txt_mine : t.proof_txt), v, [],
             { whois: LINKS.whois, icann: t.icann, iana: LINKS.iana, txt: LINKS.txt });
     proof.hidden = false;
@@ -721,45 +755,59 @@
   emailIn.addEventListener("input", function(){ if (errors.email) showError("email", emailIn, checkEmail()); });
   amountIn.addEventListener("input", function(){ if (errors.amount) showError("amount", amountIn, checkAmount()); });
 
+  function readOffer(){
+    return {
+      name: form.elements.name.value.trim(),
+      email: emailIn.value.trim(),
+      amount: amountIn.value.trim(),
+      message: form.elements.message.value.trim()
+    };
+  }
+  // If the offer changes after an error, only the link does, so screen readers don't repeat the message.
+  form.addEventListener("input", function(){
+    if (!outcome || outcome.kind === "sent") return;
+    outcome.data = readOffer();
+    if (CFG.contactEmail) $("a", statusEl).href = offerMailto(outcome.data);
+  });
+
   form.addEventListener("submit", function(ev){
     ev.preventDefault();
-    if (form.elements.botcheck.value) return;
     var e = checkEmail(), a = checkAmount();
     showError("email", emailIn, e);
     showError("amount", amountIn, a);
     if (e || a){ (e ? emailIn : amountIn).focus(); return; }
 
     var t = I18N[lang];
-    var data = {
-      name: form.elements.name.value.trim(),
-      email: emailIn.value.trim(),
-      amount: amountText(amountIn.value),
-      message: form.elements.message.value.trim()
-    };
+    var data = readOffer();
     outcome = null; renderOutcome();
-    form.elements.subject.value = fill(t.mail_subject, { domain: DOMAIN }) + ": US$ " + data.amount;
+    form.elements.subject.value = fill(t.mail_subject, { domain: DOMAIN }) + ": US$ " + amountText(data.amount);
     sendBtn.style.minWidth = sendBtn.offsetWidth + "px";
     sendBtn.disabled = true; sendBtn.textContent = t.sending;
 
     var body = new FormData(form);
     body.append("access_key", CFG.web3formsKey);
-    fetch("https://api.web3forms.com/submit", { method:"POST", body:body, headers:{ "Accept":"application/json" } })
+    // Stop waiting after 15 s without a reply; the offer may have arrived all the same.
+    var ctl = new AbortController(), timer = setTimeout(function(){ ctl.abort(); }, 15000);
+    // Without a key, or when the browser filled the hidden field, nothing is sent and the email is offered.
+    (!CFG.web3formsKey || body.get("botcheck") ? Promise.reject() : fetch("https://api.web3forms.com/submit", { method:"POST", body:body, headers:{ "Accept":"application/json" }, signal:ctl.signal }))
       .then(function(r){
         if (!r.ok) throw new Error("status " + r.status);
-        return r.json().catch(function(){ return {}; });
+        return r.json();
       })
       .then(function(j){
-        if (j && j.success === false) throw new Error("rejected");
-        outcome = { kind: "sent", data: data };
+        if (!j || j.success !== true) throw new Error("rejected");
+        outcome = { kind: "sent", data: data, day: todayInOwnerZone() };
         form.hidden = true; sentEl.hidden = false;
         render();
         sentEl.focus();
       })
       .catch(function(){
-        outcome = { kind: "fail", data: data };
+        outcome = { kind: ctl.signal.aborted ? "late" : "fail", data: readOffer() };
         renderOutcome();
+        form.elements.botcheck.value = "";   // so a retry goes through
       })
       .then(function(){
+        clearTimeout(timer);
         sendBtn.disabled = false; sendBtn.textContent = I18N[lang].send; sendBtn.style.minWidth = "";
       });
   });
