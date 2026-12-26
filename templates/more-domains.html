@@ -8,9 +8,8 @@ document.addEventListener("DOMContentLoaded", function(){
   "use strict";
   var MAX = 6;
 
-  // Punycode form of a domain name, or "" when it is not one (a URL, an IP, a typo).
+  // Punycode form of a domain name, or "" when it is not one (an IP, a typo).
   function toAscii(name){
-    if (!/^[\p{L}\p{M}\p{N}.-]+$/u.test(name)) return "";
     var host;
     try { host = new URL("http://" + name).hostname.replace(/^www\.(?=.+\.)/, ""); } catch (e) { return ""; }
     // Some browsers accept an xn-- label that decodes to nothing.
@@ -52,7 +51,7 @@ document.addEventListener("DOMContentLoaded", function(){
   if (!here) return;
   var domains = [];
   String((window.LANDING_CONFIG || {}).otherDomains || "").split(/[\s,;]+/).forEach(function(name){
-    var ascii = name && toAscii(name);
+    var ascii = /^[\p{L}\p{M}\p{N}.-]+$/u.test(name) && toAscii(name);
     if (name && !ascii) console.warn("otherDomains: ignoring \"" + name + "\", which is not a domain name.");
     if (ascii && domains.indexOf(ascii) < 0) domains.push(ascii);
   });

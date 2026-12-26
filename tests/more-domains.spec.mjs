@@ -188,6 +188,15 @@ test("shows six domains of a long list, always the same, and none of the list go
   expect(await names(page)).toEqual([...MANY, ...MANY].slice(6, 12));
 });
 
+test("lists the others on a domain whose readable name has a symbol", async ({ page }) => {
+  await serve(page, "classic", { env: { OTHER_DOMAINS: "xn--parallel-koa.cat, example.com" } });
+  await page.goto("http://xn--parallel-koa.cat/");
+  expect(await names(page)).toEqual(["example.com"]);
+
+  await page.goto("http://example.com/");
+  expect(await names(page)).toEqual(["paral·lel.cat"]);
+});
+
 test("leaves out what is not a domain name, with a warning", () => {
   const bad = ["https://ejemplo.cl/", "ejemplo.cl/ruta", "1.2.3.4", "sinpunto", "a..cl", "-a.cl", "a.cl-", "a@b.cl", '"><b>.cl', "$(id).cl", "a.c\\u0022", "C:\\casa.cl", "a\\033[31m.cl", "“ejemplo.cl”", "a.cl–b.cl", "a.cl✅"];
   const site = build({ CONTACT_EMAIL: CONTACT, OTHER_DOMAINS: `${bad.join(" ")}\r\nejemplo.cl;ñandú.cl,\texample.com` });

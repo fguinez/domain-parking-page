@@ -82,7 +82,7 @@ OTHER_DOMAINS=ejemplo.cl, ñandú.example, example.com
   same owner. Leave out any domain you don't want linked to the others.
 - Separate the names with commas, semicolons, spaces or line breaks. Write accented names either way
   (`ñandú.example` or its `xn--` form): they are shown readable and linked in punycode,
-  without a leading `www.`.
+  without a leading `www.`. Names with other characters, such as `paral·lel.cat`, need the `xn--` form.
 - The current domain is never listed. Each page shows up to 6: the ones after it in your list, going around
   to the start. They stay the same until you change the list, and all of a long list gets shown somewhere.
 - Links go to `https://<domain>/` in the same tab, with no tracking and no referrer. Nothing checks that the
