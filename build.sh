@@ -86,7 +86,7 @@ domain_list() {
 
 if [ -z "${CONTACT_EMAIL}" ] && [ -f config.js ]; then
   cp config.js dist/config.js
-  settings="$(sed -e 's/\/\*.*\*\///' -e '/\/\*/,/\*\//d' -e 's/^[[:space:]]*\/\/.*//' -e 's/[[:space:],]\/\/.*//' config.js)"
+  settings="$(sed -e 's/^[[:space:]]*\/\/.*//' -e 's/\/\*[^*]*\*\**\([^/*][^*]*\*\**\)*\///g' -e '/\/\*/,/\*\//d' -e 's/[[:space:],]\/\/.*//' config.js)"
   key="contactEmail[\"']\{0,1\}[[:space:]]*:[[:space:]]*"
   page_email "$(printf '%s\n' "$settings" | sed -n -e "s/.*${key}\"\([^\"]*\)\".*/\1/p" -e "s/.*${key}'\([^']*\)'.*/\1/p" | head -n 1)"
   # Any value that is not plainly empty adds the section, which hides itself when it has nothing to list.
