@@ -58,15 +58,55 @@ page_email() {
   sed -e "s|contactEmail: \"tu-correo@ejemplo\.com\"|contactEmail: ${js}|" -e "s|tu-correo@ejemplo\.com|${html}|g" "$SRC" > dist/index.html
 }
 
+# Add the "other domains for sale" section to the page. Only called when the owner lists some domain:
+# otherwise dist/ is exactly what it would be without this feature.
+add_more_domains() {
+  sed -e '/^<script>document\.documentElement\.classList\.add("js");<\/script>$/{' -e 'a\
+<style>
+' -e "r templates/${TEMPLATE}/more-domains.css" -e 'a\
+</style>
+' -e '}' -e '/^<\/main>$/r templates/more-domains.html' dist/index.html > dist/index.tmp
+  mv dist/index.tmp dist/index.html
+}
+# Keep the domain names of a list separated by commas, semicolons or spaces. Anything else warns and is left out.
+domain_list() {
+  printf '%s\n' "$1" | tr ',;\t\r ' '\n\n\n\n\n' | while IFS= read -r name; do
+    [ -n "$name" ] || continue
+    # Letters outside ASCII are valid in a name; curly quotes, dashes, symbols and emoji (UTF-8 bytes C2, E2 and F0) are not.
+    ascii="$(printf '%s' "$name" | LC_ALL=C tr '\302\342\360' '!!!' | LC_ALL=C tr '\200-\377' '[x*]')"
+    ok=''
+    case "$ascii" in
+      *[!A-Za-z0-9.-]*|.*|-*|*..*|*.-*|*-.*|*-) ;;
+      *.*) case "${ascii##*.}" in [A-Za-z]*[A-Za-z0-9]) ok=1 ;; esac ;;
+    esac
+    if [ -n "$ok" ]; then printf '%s ' "$name"
+    else printf 'Warning: OTHER_DOMAINS has "%s", which is not a domain name like ejemplo.cl; ignoring it.\n' "$name" >&2; fi
+  done | sed -e 's/ $//'
+}
+
 if [ -z "${CONTACT_EMAIL}" ] && [ -f config.js ]; then
   cp config.js dist/config.js
+  settings="$(sed -e 's/^[[:space:]]*\/\/.*//' -e 's/\/\*[^*]*\*\**\([^/*][^*]*\*\**\)*\///g' -e 's/[[:space:],]\/\/.*\/\*.*//' -e '/\/\*/,/\*\//d' -e 's/[[:space:],]\/\/.*//' config.js)"
   key="contactEmail[\"']\{0,1\}[[:space:]]*:[[:space:]]*"
-  page_email "$(sed -e 's/^[[:space:]]*\/\/.*//' -e 's/\/\*[^*]*\*\**\([^/*][^*]*\*\**\)*\///g' -e '/\/\*/,/\*\//d' -e 's/[[:space:],]\/\/.*//' config.js | sed -n -e "s/.*${key}\"\([^\"]*\)\".*/\1/p" -e "s/.*${key}'\([^']*\)'.*/\1/p" | head -n 1)"
+  page_email "$(printf '%s\n' "$settings" | sed -n -e "s/.*${key}\"\([^\"]*\)\".*/\1/p" -e "s/.*${key}'\([^']*\)'.*/\1/p" | head -n 1)"
+  # Any value that is not plainly empty adds the section, which hides itself when it has nothing to list.
+  others="$(printf '%s' "$settings" | tr '\r\n' '  ' | sed -n -e "s/.*otherDomains[\"']\{0,1\}[[:space:]]*:[[:space:]]*//p")"
+  case "$(printf '%s' "$others" | tr -d '[:space:]')" in
+    ''|'""'*|"''"*|'[]'*) ;;
+    *) add_more_domains ;;
+  esac
   echo "Built dist/ with template \"${TEMPLATE}\" and the local config.js"
   exit 0
 fi
 
 page_email "${CONTACT_EMAIL}"
+OTHERS="$(domain_list "${OTHER_DOMAINS}")"
+OTHERS_LINE=''
+if [ -n "$OTHERS" ]; then
+  add_more_domains
+  OTHERS_LINE=",
+  otherDomains: $(str "$OTHERS")"
+fi
 
 cat > dist/config.js <<EOF
 // Generated at build time from Cloudflare build variables; never committed.
@@ -78,7 +118,7 @@ window.LANDING_CONFIG = {
   letterDate: $(str "${LETTER_DATE}"),
   signatureUrl: $(str "${SIGNATURE_URL}"),
   minOffer: $(num MIN_OFFER "${MIN_OFFER}"),
-  ownerTimeZone: $(str "${OWNER_TIME_ZONE:-America/Santiago}")
+  ownerTimeZone: $(str "${OWNER_TIME_ZONE:-America/Santiago}")${OTHERS_LINE}
 };
 EOF
 

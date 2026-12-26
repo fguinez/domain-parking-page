@@ -30,6 +30,7 @@ set `CHROME` to use another browser path).
 - **Ownership proof**: a link to the WHOIS for the domain's TLD, and an offer to publish a word the buyer picks in the domain's public DNS.
 - **Protected purchase**: points buyers to [Escrow.com](https://www.escrow.com/domains/how-it-works), so they pay Escrow.com and you're paid once the domain is theirs.
 - **Optional owner name and reply promise**: leave them empty and every text reads anonymously, with no promised timeframe.
+- **Your other domains, only if you list them**: an optional "Otros dominios en venta" section, off by default (see [Other domains for sale](#other-domains-for-sale)).
 - **Bilingual**: ES/EN toggle that adapts to the visitor's browser language and remembers their choice.
 - **Light / dark themes**: follows the system preference, with a manual toggle.
 - **Zero dependencies, offline**: fonts are embedded subsets; no CDNs and no external requests.
@@ -57,11 +58,43 @@ window.LANDING_CONFIG = {
 };
 ```
 
-`config.example.js` also lists the few fields only some templates use (`letterDate`,
-`signatureUrl`, `minOffer`) and `ownerTimeZone`, used to count the reply date.
+`config.example.js` also lists `otherDomains` (see [Other domains for sale](#other-domains-for-sale)), the
+few fields only some templates use (`letterDate`, `signatureUrl`, `minOffer`) and `ownerTimeZone`, used to
+count the reply date.
 
 > The deployed `mailto` exposes the email in the public page source; that's inherent to a
 > contact page, so use a dedicated address. The `.gitignore` is what keeps it out of git history.
+
+## Other domains for sale
+
+Someone who came for one domain can discover your others in a small section at the end of the page.
+It is **off by default**. To turn it on, set the `OTHER_DOMAINS` build variable (or `otherDomains` in a
+local `config.js`) to the domains you want listed, and build again:
+
+```
+OTHER_DOMAINS=ejemplo.cl, ñandú.example, example.com
+```
+
+- **You choose every name.** The list is never filled in from the domains attached to the Worker, because
+  that would reveal your whole portfolio.
+- **Everything you list becomes public on every one of your pages.** The whole list is in `config.js`, which
+  anyone can open, even the names a page is not showing. It also tells visitors that those domains have the
+  same owner. Leave out any domain you don't want linked to the others.
+- Separate the names with commas, semicolons, spaces or line breaks. Write accented names either way
+  (`ñandú.example` or its `xn--` form): they are shown readable and linked in punycode,
+  without a leading `www.`. Names with other characters, such as `paral·lel.cat`, need the `xn--` form.
+- The current domain is never listed. Each page shows up to 6: the ones after it in your list, going around
+  to the start. They stay the same until you change the list, and all of a long list gets shown somewhere.
+- Links go to `https://<domain>/` in the same tab, with no tracking and no referrer. Nothing checks that the
+  domain is attached to your deployment, so list only domains that already show a parking page, and remove
+  a domain from the list when it sells.
+- Something that can't be a domain name (a URL, an IP address, a name in curly quotes) is left out with a
+  warning in the build log. With no valid name left, the page has no section. The browser console warns
+  about the rest: an invalid `xn--` name, a part over 63 characters, and anything in a local `config.js`.
+  A well-written name that is simply not yours can't be detected, so check the links.
+- Without JavaScript the section is not shown, because the page can't tell which domain it is on.
+
+To turn it off, delete the variable and build again: the result is the same as before turning it on.
 
 ## Offer form (Web3Forms)
 
@@ -141,6 +174,7 @@ assets, and [`build.sh`](./build.sh) assembles `./dist` (= the chosen template's
    | `REPLY_BUSINESS_DAYS` | optional: promise a reply within N business days |
    | `LETTER_DATE`, `SIGNATURE_URL` | optional, `letter` only: date line and signature scan |
    | `OWNER_TIME_ZONE` | optional: time zone used to count the reply date (default `America/Santiago`) |
+   | `OTHER_DOMAINS` | optional: your other domains to list on the page. Every name in it becomes public (see [Other domains for sale](#other-domains-for-sale)) |
    | `MIN_OFFER` | optional, `steps` only: minimum offer in USD |
 4. Deploy. First push builds `./dist` and uploads it.
 

@@ -23,6 +23,7 @@ for these fields:
 | `ownerName` | `OWNER_NAME` | string, optional | Shown in first person ("I'm Ana"). Empty or missing: every text reads anonymously, with no gaps. |
 | `replyBusinessDays` | `REPLY_BUSINESS_DAYS` | number, optional | Promise a reply within N business days (weekends and Chilean holidays skipped). `0`, empty or missing: no reply promise anywhere. |
 | `ownerTimeZone` | `OWNER_TIME_ZONE` | string, optional | IANA zone used to count the reply date from the owner's today (never shown). Default `America/Santiago`. Only used when `replyBusinessDays` is set; `sign` only states the number of days. |
+| `otherDomains` | `OTHER_DOMAINS` | string, optional | Domains to list under "Otros dominios en venta", separated by commas or spaces. Empty or missing: no section, and the build is the same as without this feature. Never fill it in from anything else: it would reveal the owner's portfolio. |
 
 Template-specific fields (ignored by the others):
 
@@ -57,6 +58,14 @@ Every template also must:
 - Have no serious or critical axe violations (colour contrast included) in either theme.
 - Never show a city or any other location of the owner.
 - Never use the em dash character.
+
+## Other domains section
+
+The section is not in the templates. When `otherDomains` has some domain, `build.sh` adds
+[`more-domains.html`](./more-domains.html) after `</main>` and the template's own `more-domains.css` to its
+head. For that, a template needs, each alone on its line and unindented, `</main>` and the
+`<script>document.documentElement.classList.add("js");</script>` of its head. It also needs the current
+domain in the form's `domain` field once its script has run, and `lang` on `<html>` to follow the language.
 
 The suite in [`tests/`](../tests/) checks most of this contract on every pull request (not the copy
 rules about locations and Escrow.com, nor how the template-specific fields look). A new template
