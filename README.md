@@ -68,7 +68,7 @@ window.LANDING_CONFIG = {
 1. Go to <https://web3forms.com>, enter your email, and copy the Access Key it sends you (no account needed).
 2. Put it in `config.js` (`web3formsKey`).
 
-Without a valid key, submitting fails gracefully and offers the direct `mailto` instead.
+Without a key, the form does not call Web3Forms and offers the direct `mailto` instead.
 
 ## Local development
 
@@ -83,6 +83,21 @@ Without `TEMPLATE`, the build uses `classic`.
 
 On a real deployed domain the name fills in automatically (any TLD); the demo fallback only
 appears on localhost / IPs / preview hosts.
+
+## Tests
+
+Playwright and axe check most of the [shared contract](./templates/README.md#shared-contract) on every
+template, plus the `build.sh` variables. Web3Forms is always mocked: no offer is ever sent.
+
+```bash
+cd tests
+npm ci
+npx playwright install chromium
+npm test
+```
+
+GitHub Actions runs them on each pull request and push to `main`. The package lives in
+`tests/`, not in the root, so the site's build installs nothing.
 
 ## Deploy
 

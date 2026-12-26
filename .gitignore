@@ -11,3 +11,7 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Tests (tests/)
+node_modules/
+test-results/

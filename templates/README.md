@@ -18,8 +18,8 @@ for these fields:
 
 | Field | Build variable | Type | Behavior |
 | --- | --- | --- | --- |
-| `contactEmail` | `CONTACT_EMAIL` | string | Where offers and `mailto` links go. |
-| `web3formsKey` | `WEB3FORMS_KEY` | string | Web3Forms access key. Without a valid key the form falls back to `mailto`. |
+| `contactEmail` | `CONTACT_EMAIL` | string | Where offers and `mailto` links go. Empty, not an email or the `tu-correo@ejemplo.com` placeholder: the page shows no address and its errors ask to try again later. |
+| `web3formsKey` | `WEB3FORMS_KEY` | string | Web3Forms access key. Empty or `YOUR_ACCESS_KEY`: the form never calls Web3Forms and falls back to `mailto`. |
 | `ownerName` | `OWNER_NAME` | string, optional | Shown in first person ("I'm Ana"). Empty or missing: every text reads anonymously, with no gaps. |
 | `replyBusinessDays` | `REPLY_BUSINESS_DAYS` | number, optional | Promise a reply within N business days (weekends and Chilean holidays skipped). `0`, empty or missing: no reply promise anywhere. |
 | `ownerTimeZone` | `OWNER_TIME_ZONE` | string, optional | IANA zone used to count the reply date from the owner's today (never shown). Default `America/Santiago`. Only used when `replyBusinessDays` is set; `sign` only states the number of days. |
@@ -42,5 +42,23 @@ Every template also must:
   a word chosen by the buyer in the domain's public DNS (linked through dns.google).
 - Offer a protected purchase through Escrow.com
   (<https://www.escrow.com/domains/how-it-works>) without mentioning fees, limits or timeframes.
+- Confirm an offer only when Web3Forms answers `"success": true`. Anything else, or a filled honeypot,
+  shows an error with a `mailto` that already carries the offer and follows later edits to it. Keep
+  that link within 2,000 characters by shortening the message, with a notice. After 15 seconds without
+  a reply, stop waiting and say that the offer may not have arrived, not that it wasn't sent.
+- Keep the confirmation and the errors in the page's language when the visitor switches it.
+- Ship the default `contactEmail: "tu-correo@ejemplo.com"` in the page's config. `build.sh` replaces it
+  with the contact email, so the page still works if `config.js` does not load.
+- Work without JavaScript, or with inline scripts blocked: a script in the head adds the class `js` to
+  `<html>`. Without it, hide the form and the buttons and show the `class="nojs"` block, whose
+  placeholder address `build.sh` also replaces. Copy that block from another template: without an email,
+  `build.sh` looks for its exact sentences. Declare the form `method="post"` so typed data never
+  reaches the URL.
+- Have no serious or critical axe violations (colour contrast included) in either theme.
 - Never show a city or any other location of the owner.
 - Never use the em dash character.
+
+The suite in [`tests/`](../tests/) checks most of this contract on every pull request (not the copy
+rules about locations and Escrow.com, nor how the template-specific fields look). A new template
+must be added to `TEMPLATES` in `tests/site.mjs` and, with its confirmation element, to
+`CONFIRMATION` in `tests/contract.spec.mjs`.

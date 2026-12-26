@@ -1,0 +1,14 @@
+{
+  "name": "domain-parking-page-tests",
+  "private": true,
+  "description": "Contract tests for the templates. Kept out of the repo root so the site build installs nothing.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "playwright-core": "1.63.0"
+  }
+}
